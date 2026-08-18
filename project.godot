@@ -1,0 +1,15 @@
+; Configuration du projet Godot.
+; Editable depuis l'editeur (Projet > Parametres) ou a la main.
+
+config_version=5
+
+[application]
+
+config/name="Mini-golf 3D"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720

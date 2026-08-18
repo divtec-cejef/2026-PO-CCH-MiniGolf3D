@@ -1,0 +1,17 @@
+# Godot 4 — cache d'import, regenere automatiquement a l'ouverture
+.godot/
+/android/
+
+# Notes de dev locales — jamais sur le repo
+CLAUDE.md
+.claude/
+
+# Python (tracker webcam, ajoute plus tard)
+__pycache__/
+*.pyc
+.venv/
+tracker/hand_landmarker.task
+
+# OS
+Thumbs.db
+.DS_Store
