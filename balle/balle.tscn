@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://balle/balle.gd" id="1_balle"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_balle"]
+friction = 0.6
+bounce = 0.35
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_balle"]
+radius = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_balle"]
+albedo_color = Color(0.96, 0.96, 0.94, 1)
+roughness = 0.35
+
+[sub_resource type="SphereMesh" id="SphereMesh_balle"]
+material = SubResource("StandardMaterial3D_balle")
+radius = 0.2
+height = 0.4
+radial_segments = 24
+rings = 12
+
+[node name="Balle" type="RigidBody3D"]
+mass = 0.5
+physics_material_override = SubResource("PhysicsMaterial_balle")
+continuous_cd = true
+linear_damp = 0.6
+angular_damp = 1.0
+script = ExtResource("1_balle")
+
+[node name="Forme" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_balle")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_balle")
