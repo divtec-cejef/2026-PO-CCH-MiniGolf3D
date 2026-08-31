@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://jeu/jeu.gd" id="1_jeu"]
+[ext_resource type="PackedScene" path="res://jeu/hud.tscn" id="2_hud"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fleche"]
+albedo_color = Color(1, 0.84, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.05, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_fleche"]
+material = SubResource("StandardMaterial3D_fleche")
+size = Vector3(0.18, 0.03, 1)
+
+[node name="Jeu" type="Node3D"]
+script = ExtResource("1_jeu")
+
+[node name="MapCourante" type="Node3D" parent="."]
+
+[node name="Viseur" type="Node3D" parent="."]
+
+[node name="Fleche" type="MeshInstance3D" parent="Viseur"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, -0.8)
+mesh = SubResource("BoxMesh_fleche")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 5)
+fov = 65.0
+
+[node name="Hud" parent="." instance=ExtResource("2_hud")]
