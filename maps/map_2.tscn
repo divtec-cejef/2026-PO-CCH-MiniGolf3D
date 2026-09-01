@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=19 format=3]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vert"]
 albedo_color = Color(0.24, 0.55, 0.28, 1)
@@ -25,6 +25,28 @@ albedo_color = Color(0.85, 0.1, 0.1, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bois"]
 albedo_color = Color(0.4, 0.26, 0.15, 1)
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_murs"]
+friction = 0.0
+bounce = 0.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(0.2, 0.9, 16.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(4.4, 0.9, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(14.4, 0.9, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(0.2, 0.9, 12.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(10.2, 0.9, 0.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(0.2, 0.9, 4.4)
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
 sky_horizon_color = Color(0.68, 0.75, 0.82, 1)
@@ -41,53 +63,37 @@ tonemap_mode = 2
 
 [node name="Map2" type="Node3D"]
 
-[node name="Sol" type="Node3D" parent="."]
-
-[node name="Sol1" type="CSGBox3D" parent="Sol"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -6)
+[node name="Terrain" type="CSGCombiner3D" parent="."]
 use_collision = true
-size = Vector3(4, 0.5, 12)
+
+[node name="Sol1" type="CSGBox3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -7)
+size = Vector3(4.02, 0.5, 14.02)
 material = SubResource("StandardMaterial3D_vert")
 
-[node name="Sol2" type="CSGBox3D" parent="Sol"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -13)
-use_collision = true
-size = Vector3(4, 0.5, 2)
+[node name="Sol2" type="CSGBox3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.25, -14)
+size = Vector3(10.02, 0.5, 4.02)
 material = SubResource("StandardMaterial3D_vert")
 
-[node name="Sol3" type="CSGBox3D" parent="Sol"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.25, -14)
-use_collision = true
-size = Vector3(6, 0.5, 4)
-material = SubResource("StandardMaterial3D_vert")
-
-[node name="Sable1" type="CSGBox3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -15)
-use_collision = true
-size = Vector3(4, 0.5, 2)
+[node name="Sable1" type="CSGBox3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.249, -15)
+size = Vector3(4.02, 0.502, 2.02)
 material = SubResource("StandardMaterial3D_sable")
+
+[node name="Creux" type="CSGCylinder3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.05, -14)
+operation = 2
+radius = 0.42
+height = 0.6
+sides = 24
+material = SubResource("StandardMaterial3D_sombre")
 
 [node name="ZoneSable1" type="Area3D" parent="." groups=["sable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -15)
 
 [node name="Forme" type="CollisionShape3D" parent="ZoneSable1"]
 shape = SubResource("BoxShape3D_1")
-
-[node name="TuileTrou" type="CSGCombiner3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -14)
-use_collision = true
-
-[node name="Sol" type="CSGBox3D" parent="TuileTrou"]
-size = Vector3(4, 0.5, 4)
-material = SubResource("StandardMaterial3D_vert")
-
-[node name="Creux" type="CSGCylinder3D" parent="TuileTrou"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
-operation = 2
-radius = 0.42
-height = 0.6
-sides = 24
-material = SubResource("StandardMaterial3D_sombre")
 
 [node name="ZoneTrou" type="Area3D" parent="." groups=["trou"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, -0.25, -14)
@@ -109,43 +115,62 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.64, 0)
 size = Vector3(0.34, 0.2, 0.02)
 material = SubResource("StandardMaterial3D_rouge")
 
-[node name="Murs" type="Node3D" parent="."]
+[node name="Murs" type="StaticBody3D" parent="."]
+physics_material_override = SubResource("PhysicsMaterial_murs")
 
-[node name="Mur1" type="CSGBox3D" parent="Murs"]
+[node name="MurVisuel1" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.05, -8)
-use_collision = true
 size = Vector3(0.2, 0.9, 16.4)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Mur2" type="CSGBox3D" parent="Murs"]
+[node name="Forme1" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.05, -8)
+shape = SubResource("BoxShape3D_3")
+
+[node name="MurVisuel2" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.1)
-use_collision = true
 size = Vector3(4.4, 0.9, 0.2)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Mur3" type="CSGBox3D" parent="Murs"]
+[node name="Forme2" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.1)
+shape = SubResource("BoxShape3D_4")
+
+[node name="MurVisuel3" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.05, -16.1)
-use_collision = true
 size = Vector3(14.4, 0.9, 0.2)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Mur4" type="CSGBox3D" parent="Murs"]
+[node name="Forme3" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, -0.05, -16.1)
+shape = SubResource("BoxShape3D_5")
+
+[node name="MurVisuel4" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, -0.05, -5.9)
-use_collision = true
 size = Vector3(0.2, 0.9, 12.2)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Mur5" type="CSGBox3D" parent="Murs"]
+[node name="Forme4" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1, -0.05, -5.9)
+shape = SubResource("BoxShape3D_6")
+
+[node name="MurVisuel5" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, -0.05, -11.9)
-use_collision = true
 size = Vector3(10.2, 0.9, 0.2)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Mur6" type="CSGBox3D" parent="Murs"]
+[node name="Forme5" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, -0.05, -11.9)
+shape = SubResource("BoxShape3D_7")
+
+[node name="MurVisuel6" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, -0.05, -14)
-use_collision = true
 size = Vector3(0.2, 0.9, 4.4)
 material = SubResource("StandardMaterial3D_bois")
+
+[node name="Forme6" type="CollisionShape3D" parent="Murs"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.1, -0.05, -14)
+shape = SubResource("BoxShape3D_8")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")

@@ -43,9 +43,23 @@ func _ready():
 
 ## Détails techniques
 
-- Le dessus du sol est à **y = 0**. Les murs montent à y = 0.4.
-- Toute la géométrie est en **CSG avec `use_collision`** : une balle
-  RigidBody3D roulera dessus sans rien ajouter.
+- Le dessus du sol est à **y = 0**. Les murs montent à y = 0.4. Le sable
+  est surélevé de 2 mm (voulu : évite des artefacts CSG, imperceptible).
+- Tout le sol d'une map (dalles, sable, fonds de bassin, cavité du trou)
+  est **fusionné dans un unique nœud `Terrain`** (CSGCombiner3D avec
+  `use_collision`) : un seul corps de collision, donc **aucune couture**
+  qui ferait sautiller la balle. Ne pas ajouter de sols séparés à côté ;
+  pour modifier un parcours, éditer les boîtes DANS `Terrain`.
+- Les **murs** sont un `StaticBody3D` (`Murs`) avec un
+  `PhysicsMaterial` **friction 0, bounce 0.6** (+ visuels CSG sans
+  collision). ⚠️ **Contrat physique : le rebond vient des murs, pas de
+  la balle.** La balle doit garder `bounce = 0.0` dans son
+  PhysicsMaterial, sinon elle se remettra à sautiller sur le sol
+  (Godot **additionne** les bounce des deux corps en contact).
+- Réglage projet recommandé : **Physics Ticks Per Second = 120**
+  (Projet → Paramètres du projet → Physics → Common). Élimine les
+  derniers micro-sursauts du solveur sur les tirs très puissants
+  (mesuré : 15 mm → 1 mm).
 - Le trou est une vraie cavité (rayon 0.42, profondeur 0.35) : prévoir
   une balle de **rayon ≈ 0.2** pour qu'elle puisse tomber dedans.
 - L'eau est un bassin en contrebas (la balle y tombe et y reste jusqu'à

@@ -4,7 +4,7 @@
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_balle"]
 friction = 0.6
-bounce = 0.35
+bounce = 0.0
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_balle"]
 radius = 0.2
@@ -17,8 +17,8 @@ roughness = 0.35
 material = SubResource("StandardMaterial3D_balle")
 radius = 0.2
 height = 0.4
-radial_segments = 24
-rings = 12
+radial_segments = 64
+rings = 32
 
 [node name="Balle" type="RigidBody3D"]
 mass = 0.5
