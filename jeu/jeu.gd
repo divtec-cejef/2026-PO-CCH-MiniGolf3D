@@ -16,6 +16,10 @@ const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
 const AMORTI_SABLE := 6.0
 const AMORTI_NORMAL := 0.6
+# bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
+const PIC_MIN := 500.0
+const PIC_MAX := 900.0
+const SENS_VISEE := -1.0
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -27,6 +31,8 @@ var map: Node3D
 var balle: Balle
 var index := 0
 var angle := 0.0
+var angle_ref := 0.0
+var yaw_ref := 0.0
 var puissance := 0.0
 var charge := false
 var coups := 0
@@ -35,9 +41,12 @@ var trou_fait := false
 var depart := Vector3.ZERO
 var dernier_coup := Vector3.ZERO
 var zones_sable := 0
+var capteur := Capteur.new()
 
 
 func _ready() -> void:
+	add_child(capteur)
+	capteur.frappe.connect(_sur_frappe)
 	charger(0)
 
 
@@ -110,6 +119,14 @@ func poser_balle(p: Vector3) -> void:
 	dernier_coup = pos
 	puissance = 0.0
 	charge = false
+	ancrer_visee()
+
+
+# la visee du club est relative : on retient ou pointait le club quand la balle
+# a ete posee, et l'angle du jeu suit les ecarts a partir de la
+func ancrer_visee() -> void:
+	angle_ref = angle
+	yaw_ref = capteur.yaw
 
 
 func direction() -> Vector3:
@@ -130,10 +147,25 @@ func _process(delta: float) -> void:
 	if not jouable:
 		return
 
+	if capteur.actif():
+		# le club passe a 1 des que le joueur leve la tete du club : la visee se
+		# fige la, et il peut encore annuler en reposant le club
+		if capteur.etat == 0:
+			var vise := angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
+			# le club envoie regulierement mais le WiFi livre par a-coups de 40 a
+			# 60 ms : on glisse vers la valeur recue au lieu d'y sauter
+			angle = lerp_angle(angle, vise, minf(delta * 20.0, 1.0))
+
+	# les fleches restent actives meme avec le club : de quoi rattraper une
+	# visee qui a derive sans avoir a recalibrer en pleine partie
 	if Input.is_action_pressed("ui_left"):
 		angle += VITESSE_VISEE * delta
+		yaw_ref = capteur.yaw
+		angle_ref = angle
 	if Input.is_action_pressed("ui_right"):
 		angle -= VITESSE_VISEE * delta
+		yaw_ref = capteur.yaw
+		angle_ref = angle
 
 	if Input.is_action_pressed("ui_accept"):
 		charge = true
@@ -157,6 +189,16 @@ func tirer() -> void:
 	coups += 1
 	hud.afficher("")
 	maj_hud()
+
+
+func _sur_frappe(pic_swing: float) -> void:
+	if trou_fait or not balle.arretee():
+		return
+	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
+	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
+	puissance = PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
+	tirer()
+	puissance = 0.0
 
 
 func suivre_camera(delta: float) -> void:
