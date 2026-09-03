@@ -113,8 +113,15 @@ Deux façons, aucune ne demande le câble :
 ## Régler les seuils à distance
 
 ```
-python outils/commande.py seuil 1000   seuil de detection du swing
-python outils/commande.py fin 400      seuil de fin de swing
+python outils/commande.py calib        recalibre, compte a rebours de 5 s
+python outils/commande.py elev 22      elevation qui arme le coup, en degres
+python outils/commande.py retour 12    elevation sous laquelle le coup s'annule
+python outils/commande.py tir 350      vitesse au-dela de laquelle c'est une frappe
+python outils/commande.py fin 150      vitesse sous laquelle le club est a l'arret
+python outils/commande.py zone 3       zone morte de la visee, en deg/s
+python outils/commande.py duree 2.5    secondes arme avant de rendre la visee
+python outils/commande.py fraction 0.8 part du pic qui declenche le tir
+python outils/commande.py axe perp     composante de frappe : perp ou vert
 ```
 
 Le club écoute le port 4211. Les valeurs reviennent à celles du fichier au
@@ -127,19 +134,26 @@ envoyée sans préciser l'interface part sur la mauvaise et le club ne reçoit r
 
 ## Ce que le club envoie
 
-Un paquet UDP diffusé toutes les 20 ms sur le port **4210**, trois champs séparés
-par `;` :
+Un paquet UDP toutes les ~15 ms sur le port **4210**, sept champs séparés par `;` :
 
 ```
-yaw;pic;tir
--12.4;0;3
+yaw;pic;tir;vise;incl;etat;perp
+-12.4;0;3;1.8;2.3;0;9
 ```
 
 | Champ | Sens |
 |---|---|
 | `yaw` | angle de visée en degrés depuis la calibration |
-| `pic` | vitesse maximale atteinte par le dernier swing, en °/s |
-| `tir` | numéro du dernier tir, incrémenté à chaque swing terminé |
+| `pic` | vitesse maximale atteinte pendant la descente du dernier swing, en °/s |
+| `tir` | numéro du dernier tir, incrémenté à chaque frappe reconnue |
+| `vise` | vitesse de rotation autour de la verticale, signée, en °/s |
+| `incl` | inclinaison du club par rapport à sa position de calibration, en degrés |
+| `etat` | 0 le joueur vise, 1 il recule, 2 il descend |
+| `perp` | vitesse de la bascule du manche, perpendiculaire à la verticale, en °/s |
+
+Les trois premiers champs suffisent à jouer ; les quatre autres servent à régler les
+seuils (`outils/mesure_swing.py`) et à rendre la visée fluide côté jeu : `vise` permet
+à `jeu/capteur.gd` d'avancer la visée entre deux paquets au lieu de l'attendre.
 
 Le numéro de tir est renvoyé en boucle, pas une seule fois : un paquet UDP perdu ne
 fait donc pas rater une frappe. Côté jeu, `jeu/capteur.gd` déclenche un tir quand ce

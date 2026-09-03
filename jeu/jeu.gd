@@ -20,6 +20,8 @@ const AMORTI_NORMAL := 0.6
 const PIC_MIN := 500.0
 const PIC_MAX := 900.0
 const SENS_VISEE := -1.0
+# la camera suit la direction visee : trop lente, elle donne une visee molle
+const SUIVI_CAMERA := 12.0
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -46,6 +48,9 @@ var capteur := Capteur.new()
 
 func _ready() -> void:
 	add_child(capteur)
+	# un enfant est traite apres son parent : sans cette priorite, la visee lue
+	# ici serait toujours celle de l'image precedente
+	capteur.process_priority = -1
 	capteur.frappe.connect(_sur_frappe)
 	charger(0)
 
@@ -151,10 +156,9 @@ func _process(delta: float) -> void:
 		# le club passe a 1 des que le joueur leve la tete du club : la visee se
 		# fige la, et il peut encore annuler en reposant le club
 		if capteur.etat == 0:
-			var vise := angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
-			# le club envoie regulierement mais le WiFi livre par a-coups de 40 a
-			# 60 ms : on glisse vers la valeur recue au lieu d'y sauter
-			angle = lerp_angle(angle, vise, minf(delta * 20.0, 1.0))
+			# le lissage vit dans capteur.gd, qui avance la visee entre deux
+			# paquets : relisser ici ne rajouterait que du retard
+			angle = angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
 	# visee qui a derive sans avoir a recalibrer en pleine partie
@@ -214,7 +218,7 @@ func _sur_frappe(pic_swing: float) -> void:
 func suivre_camera(delta: float) -> void:
 	var cible := balle.global_position
 	var voulue := cible - direction() * 3.8 + Vector3.UP * 3.0
-	camera.global_position = camera.global_position.lerp(voulue, min(delta * 8.0, 1.0))
+	camera.global_position = camera.global_position.lerp(voulue, min(delta * SUIVI_CAMERA, 1.0))
 	camera.look_at(cible + Vector3.UP * 0.35, Vector3.UP)
 
 

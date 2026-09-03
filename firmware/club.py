@@ -20,16 +20,25 @@ PORT = 4210
 PORT_ORDRES = 4211
 PERIODE = 10
 
-# Viser et frapper sont la meme rotation autour de la verticale : aucun reglage
-# de vitesse ne les separe proprement. Ce qui les separe vraiment, c'est que
-# preparer un coup **leve la tete du club** : le boitier bascule par rapport a la
-# verticale. Cette inclinaison se lit sur l'accelerometre, elle est absolue et ne
-# derive pas, et elle est independante de la rotation qui sert a viser.
+# Sur un vrai club, viser et frapper ne sont plus la meme rotation : viser fait
+# pivoter le manche autour de la verticale, putter le fait basculer comme un
+# pendule, donc autour d'un axe horizontal. On mesure les deux separement et la
+# frappe se lit sur la composante perpendiculaire a la verticale.
+# Ce choix vient d'un raisonnement, pas encore d'une mesure : tant que la seance
+# de mesure n'a pas eu lieu, il reste commutable a distance (commande.py axe).
+AXE_PERP = True
+
+# L'armement, lui, ne se lit pas sur le gyro : preparer un coup leve la tete du
+# club, et cette inclinaison se lit sur l'accelerometre. Elle est absolue et ne
+# derive pas, contrairement a tout ce qui vient d'une integration.
 SEUIL_ELEVATION = 22.0   # degres de bascule a partir desquels le joueur arme
 RETOUR_ELEVATION = 12.0  # degres sous lesquels il a repose le club : annulation
 SEUIL_TIR = 350.0        # deg/s : au-dela, le geste est une vraie frappe
-SEUIL_FIN = 150.0        # deg/s : en dessous, le geste est termine
+SEUIL_FIN = 150.0        # deg/s : en dessous, le club est a l'arret
 LISSAGE = 0.25           # part de la nouvelle mesure dans l'inclinaison lissee
+ZONE_MORTE = 3.0         # deg/s : sous ce bruit residuel, la visee n'integre pas
+FRACTION_PIC = 0.8       # part du pic sous laquelle l'impact est considere passe
+DUREE_MAX = 2500         # ms arme sans frappe reconnue avant de rendre la visee
 
 
 def calibrer(n=200):
@@ -90,7 +99,8 @@ ordres.bind(("", PORT_ORDRES))
 ordres.setblocking(False)
 
 VISE = 0
-ARME = 1
+RECUL = 1
+DESCENTE = 2
 
 yaw = 0.0
 yaw_avant = 0.0
@@ -100,6 +110,11 @@ etat = VISE
 incl = 0.0
 lisse = [0.0, 0.0, 1.0]
 affiche = 0
+retombe = 0
+# le club doit etre redescendu avant de pouvoir armer a nouveau : sinon le
+# follow-through, qui laisse la tete en l'air, rearme aussitot apres le tir
+repose = True
+depuis = time.ticks_ms()
 n = 0
 t = time.ticks_ms()
 
@@ -117,6 +132,14 @@ while True:
     # part de la rotation qui se fait autour de la verticale mesuree
     vise = gx * haut[0] + gy * haut[1] + gz * haut[2]
 
+    # ce qui reste une fois cette part retiree : la bascule du manche, celle que
+    # decrit un putt
+    px = gx - vise * haut[0]
+    py = gy - vise * haut[1]
+    pz = gz - vise * haut[2]
+    perp = math.sqrt(px * px + py * py + pz * pz)
+    frappe = perp if AXE_PERP else abs(vise)
+
     # inclinaison du club par rapport a sa posture de calibration, lue sur la
     # gravite : aucune derive, contrairement a tout ce qui vient du gyro
     a = Imu.getAccel()
@@ -127,28 +150,65 @@ while True:
     incl = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
 
     if etat == VISE:
-        yaw += vise * dt
-        if incl > SEUIL_ELEVATION:
+        # repose = en bas **et** a l'arret : le follow-through passe par le bas a
+        # pleine vitesse, et le prendre pour un club repose rearmerait aussitot
+        if incl < RETOUR_ELEVATION and frappe < SEUIL_FIN:
+            repose = True
+        # on ne vise qu'avec le club repose. Apres un timeout, une annulation ou
+        # un follow-through, la tete est encore en l'air : ce qui la ramene au sol
+        # n'est pas une visee et ne doit pas deplacer la direction.
+        # Et sans zone morte, le bruit residuel du gyro s'integre en continu et la
+        # visee derive toute seule.
+        if repose and abs(vise) > ZONE_MORTE:
+            yaw += vise * dt
+        if repose and incl > SEUIL_ELEVATION:
             # le joueur a leve la tete du club : il prepare son coup
-            etat = ARME
+            etat = RECUL
             yaw_avant = yaw
             pic = 0.0
-    else:
-        # visee gelee : le geste de frappe ne deplace plus la direction choisie
-        if abs(vise) > pic:
-            pic = abs(vise)
-        if pic > SEUIL_TIR and abs(vise) < SEUIL_FIN:
+            repose = False
+            depuis = maintenant
+
+    elif time.ticks_diff(maintenant, depuis) > DUREE_MAX:
+        # la frappe n'a pas ete reconnue : sans cette sortie la visee resterait
+        # gelee jusqu'a ce que le joueur pense a reposer le club
+        etat = VISE
+        yaw = yaw_avant
+        pic = 0.0
+
+    elif etat == RECUL:
+        # le recul est rapide lui aussi : on attend qu'il s'arrete en haut, sinon
+        # il passe pour la frappe et donne sa propre vitesse comme puissance
+        if frappe < SEUIL_FIN:
+            etat = DESCENTE
+            pic = 0.0
+            retombe = 0
+        elif incl < RETOUR_ELEVATION:
             etat = VISE
             yaw = yaw_avant
-            tir += 1
-        elif pic < SEUIL_TIR and incl < RETOUR_ELEVATION:
+
+    else:
+        if frappe > pic:
+            pic = frappe
+        if pic > SEUIL_TIR and frappe < pic * FRACTION_PIC:
+            # le pic est passe : c'est l'instant de l'impact, pas la fin du
+            # geste. Deux mesures de suite, pour qu'un creux isole ne tire pas.
+            retombe += 1
+            if retombe >= 2:
+                etat = VISE
+                yaw = yaw_avant
+                tir += 1
+        else:
+            retombe = 0
+        if pic < SEUIL_TIR and frappe < SEUIL_FIN and incl < RETOUR_ELEVATION:
             # club repose sans avoir frappe : le joueur annule
             etat = VISE
             yaw = yaw_avant
             pic = 0.0
 
     try:
-        sock.send(("%.1f;%.0f;%d;%.1f;%.1f;%d" % (yaw, pic, tir, vise, incl, etat)).encode())
+        sock.send(("%.1f;%.0f;%d;%.1f;%.1f;%d;%.0f"
+                   % (yaw, pic, tir, vise, incl, etat, perp)).encode())
     except OSError:
         # un paquet perdu n'est pas grave, le club ne doit pas mourir pour ca
         pass
@@ -164,6 +224,7 @@ while True:
         biais, haut = preparer()
         yaw = 0.0
         etat = VISE
+        repose = True
         t = time.ticks_ms()
 
     # les ordres sont rares : les guetter cinq fois par seconde suffit, et ca
@@ -188,6 +249,7 @@ while True:
                 biais, haut = preparer()
                 yaw = 0.0
                 etat = VISE
+                repose = True
                 t = time.ticks_ms()
             elif mots[0] == "elev":
                 SEUIL_ELEVATION = float(mots[1])
@@ -201,5 +263,17 @@ while True:
             elif mots[0] == "fin":
                 SEUIL_FIN = float(mots[1])
                 titre.setText("fin %.0f" % SEUIL_FIN)
+            elif mots[0] == "fraction":
+                FRACTION_PIC = float(mots[1])
+                titre.setText("fraction %.2f" % FRACTION_PIC)
+            elif mots[0] == "axe":
+                AXE_PERP = mots[1] == "perp"
+                titre.setText("axe %s" % mots[1])
+            elif mots[0] == "zone":
+                ZONE_MORTE = float(mots[1])
+                titre.setText("zone %.1f" % ZONE_MORTE)
+            elif mots[0] == "duree":
+                DUREE_MAX = int(float(mots[1]) * 1000)
+                titre.setText("duree %.1f" % (DUREE_MAX / 1000.0))
 
     time.sleep_ms(PERIODE)
