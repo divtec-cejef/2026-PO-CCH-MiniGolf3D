@@ -180,6 +180,12 @@ func _process(delta: float) -> void:
 	var ratio := puissance / PUISSANCE_MAX
 	fleche.scale.z = 1.6 + ratio * 2.4
 	fleche.position.z = -(0.35 + fleche.scale.z * 0.5)
+
+	# avec le club, la jauge suit le pic du swing : elle monte pendant le geste
+	# et garde la puissance du coup joue, le club ne remettant son pic a zero
+	# qu'au swing suivant
+	if capteur.actif() and not charge:
+		ratio = puissance_du_pic(capteur.pic) / PUISSANCE_MAX if capteur.pic > 0.0 else 0.0
 	hud.maj_jauge(ratio)
 
 
@@ -191,12 +197,16 @@ func tirer() -> void:
 	maj_hud()
 
 
+func puissance_du_pic(pic_swing: float) -> float:
+	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
+	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
+	return PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
+
+
 func _sur_frappe(pic_swing: float) -> void:
 	if trou_fait or not balle.arretee():
 		return
-	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
-	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
-	puissance = PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
+	puissance = puissance_du_pic(pic_swing)
 	tirer()
 	puissance = 0.0
 
