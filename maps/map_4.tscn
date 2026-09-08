@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=32 format=3]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vert"]
 albedo_color = Color(0.24, 0.55, 0.28, 1)
@@ -53,7 +53,7 @@ size = Vector3(3.4, 0.9, 0.2)
 size = Vector3(0.2, 0.9, 2.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8"]
-size = Vector3(5.2, 0.9, 0.2)
+size = Vector3(5, 0.9, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_9"]
 size = Vector3(0.2, 0.9, 8.2)
@@ -69,6 +69,24 @@ size = Vector3(0.2, 0.9, 8.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_13"]
 size = Vector3(4.4, 0.9, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_prairie"]
+albedo_color = Color(0.3, 0.42, 0.23, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tronc"]
+albedo_color = Color(0.34, 0.22, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sapin"]
+albedo_color = Color(0.13, 0.38, 0.17, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_feuillage"]
+albedo_color = Color(0.2, 0.5, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roche"]
+albedo_color = Color(0.45, 0.45, 0.48, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_buisson"]
+albedo_color = Color(0.18, 0.44, 0.19, 1)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1"]
 sky_top_color = Color(0.35, 0.55, 0.85, 1)
@@ -200,7 +218,7 @@ shape = SubResource("BoxShape3D_7")
 
 [node name="MurVisuel5" type="CSGBox3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -0.05, -12.1)
-size = Vector3(5.2, 0.9, 0.2)
+size = Vector3(5, 0.9, 0.2)
 material = SubResource("StandardMaterial3D_bois")
 
 [node name="Forme5" type="CollisionShape3D" parent="Murs"]
@@ -251,6 +269,289 @@ material = SubResource("StandardMaterial3D_bois")
 [node name="Forme10" type="CollisionShape3D" parent="Murs"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, -0.05, -20.1)
 shape = SubResource("BoxShape3D_13")
+
+[node name="Prairie" type="CSGBox3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -0.6, -10)
+size = Vector3(24, 0.2, 28)
+material = SubResource("StandardMaterial3D_prairie")
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Buisson1" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(0.9124, 0, 0.7795, 0, 0.8, 0, -0.7795, 0, 0.9124, -4.6927, -0.3312, -9.3896)
+radius = 0.2412
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_buisson")
+
+[node name="Tronc2" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9069, -0.25, -18.1087)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin2" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.9069, 0.497, -18.1087)
+radius = 0.5027
+height = 0.994
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc3" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8336, -0.25, -6.283)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin3" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8336, 0.5715, -6.283)
+radius = 0.5383
+height = 1.143
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Rocher4" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(0.9562, 0, 0.2152, 0, 0.5224, 0, -0.2928, 0, 0.7028, -4.9564, -0.3585, -18.9922)
+radius = 0.4043
+radial_segments = 8
+rings = 5
+material = SubResource("StandardMaterial3D_roche")
+
+[node name="Tronc5" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9314, -0.15, -18.2918)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage5" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9314, 0.6751, -18.2918)
+radius = 0.5939
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc6" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.888, -0.15, -12.5895)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage6" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.888, 0.6667, -12.5895)
+radius = 0.5834
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc7" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3965, -0.25, -15.2039)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin7" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3965, 0.4648, -15.2039)
+radius = 0.5347
+height = 0.9295
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc8" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0886, -0.25, -4.0582)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin8" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0886, 0.6641, -4.0582)
+radius = 0.5474
+height = 1.3281
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Rocher9" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(0.7435, 0, 0.6488, 0, 0.618, 0, -0.6687, 0, 0.7214, 7.8315, -0.3573, -4.8337)
+radius = 0.4076
+radial_segments = 8
+rings = 5
+material = SubResource("StandardMaterial3D_roche")
+
+[node name="Tronc10" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3079, -0.15, -1.4828)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage10" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3079, 0.5753, -1.4828)
+radius = 0.4692
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc11" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.111, -0.25, -1.1562)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin11" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.111, 0.4972, -1.1562)
+radius = 0.4446
+height = 0.9944
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc12" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9123, -0.15, -1.7751)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage12" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9123, 0.6069, -1.7751)
+radius = 0.5086
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc13" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4589, -0.25, -4.6319)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin13" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.4589, 0.4835, -4.6319)
+radius = 0.468
+height = 0.9669
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc14" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7789, -0.25, -15.5102)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin14" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7789, 0.58, -15.5102)
+radius = 0.4096
+height = 1.1599
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc15" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, -0.25, -19.0936)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin15" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.22, 0.6427, -19.0936)
+radius = 0.5671
+height = 1.2855
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc16" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8209, -0.15, -16.5351)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage16" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.8209, 0.5635, -16.5351)
+radius = 0.4544
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc17" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9209, -0.15, -16.8022)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage17" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.9209, 0.6202, -16.8022)
+radius = 0.5253
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Rocher18" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(0.9793, 0, 0.1682, 0, 0.6922, 0, -0.2023, 0, 0.8141, 11.4971, -0.3881, -9.1516)
+radius = 0.3198
+radial_segments = 8
+rings = 5
+material = SubResource("StandardMaterial3D_roche")
+
+[node name="Tronc19" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4879, -0.15, -8.8233)
+radius = 0.1
+height = 0.7
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Feuillage19" type="CSGSphere3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4879, 0.6074, -8.8233)
+radius = 0.5093
+radial_segments = 10
+rings = 6
+material = SubResource("StandardMaterial3D_feuillage")
+
+[node name="Tronc20" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9012, -0.25, -22.7612)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin20" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9012, 0.5709, -22.7612)
+radius = 0.5094
+height = 1.1419
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
+
+[node name="Tronc21" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5428, -0.25, -23.3108)
+radius = 0.09
+height = 0.5
+sides = 10
+material = SubResource("StandardMaterial3D_tronc")
+
+[node name="Sapin21" type="CSGCylinder3D" parent="Decor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5428, 0.733, -23.3108)
+radius = 0.5315
+height = 1.4661
+sides = 10
+cone = true
+material = SubResource("StandardMaterial3D_sapin")
 
 [node name="Environnement" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_1")
