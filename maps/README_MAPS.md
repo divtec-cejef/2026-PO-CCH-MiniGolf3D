@@ -60,6 +60,10 @@ func _ready():
   (Projet → Paramètres du projet → Physics → Common). Élimine les
   derniers micro-sursauts du solveur sur les tirs très puissants
   (mesuré : 15 mm → 1 mm).
+- Les nœuds **`Prairie`** et **`Decor`** (arbres, rochers, buissons) sont
+  purement visuels : **aucune collision**, et il ne faut jamais leur en
+  ajouter (`use_collision`), sous peine de recréer des rebonds parasites.
+  Tout le décor est placé hors des pistes.
 - Le trou est une vraie cavité (rayon 0.42, profondeur 0.35) : prévoir
   une balle de **rayon ≈ 0.2** pour qu'elle puisse tomber dedans.
 - L'eau est un bassin en contrebas (la balle y tombe et y reste jusqu'à
