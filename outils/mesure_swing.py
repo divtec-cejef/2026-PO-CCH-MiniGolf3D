@@ -27,7 +27,14 @@ def capture(duree):
     vise = []
     incl = []
     perp = []
+    reste = 0
     while time.time() < fin:
+        # le club est trop long pour lire l'ecran du stick en jouant : le temps
+        # restant s'affiche ici, sinon on ne sait pas quand la phase se termine
+        r = int(fin - time.time()) + 1
+        if r != reste:
+            reste = r
+            print("   %2d s..." % r, end="\r", flush=True)
         try:
             champs = sock.recv(128).decode().split(";")
         except socket.timeout:
@@ -37,6 +44,7 @@ def capture(duree):
         vise.append(abs(float(champs[3])))
         incl.append(float(champs[4]))
         perp.append(float(champs[6]))
+    print("   STOP     ")
     return vise, incl, perp
 
 
@@ -56,6 +64,9 @@ def pic(valeurs):
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 sock.bind(("", PORT))
 sock.settimeout(0.5)
+
+print("Club en main, position d'adresse.")
+input("Appuie sur Entree quand tu es pret : ")
 
 resultats = []
 for titre, duree in PHASES:
