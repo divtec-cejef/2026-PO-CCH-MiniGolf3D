@@ -16,9 +16,11 @@ const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
 const AMORTI_SABLE := 6.0
 const AMORTI_NORMAL := 0.6
-# bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
-const PIC_MIN := 500.0
-const PIC_MAX := 900.0
+# bornes du pic de swing, mesurees club en main : un putt doux culmine a 183 deg/s
+# de bascule, un putt franc a 392. PIC_MIN vaut SEUIL_TIR du club : en dessous
+# aucun coup n'est reconnu, la bande servirait pour rien
+const PIC_MIN := 150.0
+const PIC_MAX := 400.0
 const SENS_VISEE := -1.0
 # la camera suit la direction visee : trop lente, elle donne une visee molle
 const SUIVI_CAMERA := 12.0
@@ -43,6 +45,7 @@ var trou_fait := false
 var depart := Vector3.ZERO
 var dernier_coup := Vector3.ZERO
 var zones_sable := 0
+var capteur_vu := false
 var capteur := Capteur.new()
 
 
@@ -139,6 +142,13 @@ func direction() -> Vector3:
 
 
 func _process(delta: float) -> void:
+	# le club se tait pendant sa calibration et en revient avec une visee remise a
+	# zero : sans reancrer, l'angle du jeu sauterait d'un ecart arbitraire
+	var vu := capteur.actif()
+	if vu and not capteur_vu:
+		ancrer_visee()
+	capteur_vu = vu
+
 	viseur.global_position = balle.global_position
 	viseur.rotation.y = angle
 	suivre_camera(delta)
@@ -153,8 +163,8 @@ func _process(delta: float) -> void:
 		return
 
 	if capteur.actif():
-		# le club passe a 1 des que le joueur leve la tete du club : la visee se
-		# fige la, et il peut encore annuler en reposant le club
+		# le club quitte l'etat 0 des que le joueur tient la gachette : la visee se
+		# fige la, et il peut encore annuler en relachant sans frapper
 		if capteur.etat == 0:
 			# le lissage vit dans capteur.gd, qui avance la visee entre deux
 			# paquets : relisser ici ne rajouterait que du retard
