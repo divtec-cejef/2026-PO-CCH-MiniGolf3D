@@ -1,6 +1,7 @@
 # Lance le jeu, et signale au club sur quelle machine l'envoyer.
 #   .\outils\jouer.ps1                          cherche Godot tout seul
 #   .\outils\jouer.ps1 C:\chemin\Godot.exe      si tu l'as ailleurs
+#   setx GODOT C:\chemin\Godot.exe              une bonne fois pour toutes
 
 param([string]$Godot)
 
@@ -22,19 +23,41 @@ $diffusion = $local -replace '\.\d+$', '.255'
 $udp.Close()
 Write-Host "club prevenu : les mesures arrivent sur $local"
 
+if (-not $Godot) { $Godot = $env:GODOT }
+
 if (-not $Godot) {
-    $candidats = @()
     $cmd = Get-Command godot -ErrorAction SilentlyContinue
-    if ($cmd) { $candidats += $cmd.Source }
-    $candidats += "$env:USERPROFILE\Downloads\Godot_v4.7.1-stable_win64.exe"
-    $candidats += "$env:LOCALAPPDATA\Programs\Godot\Godot.exe"
-    $Godot = $candidats | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if ($cmd) { $Godot = $cmd.Source }
+}
+
+if (-not $Godot) {
+    # Godot ne s'installe pas, il se telecharge : chaque poste le laisse ou il veut
+    # et le nom du fichier porte le numero de version. On cherche donc au motif dans
+    # les endroits habituels, version la plus recente d'abord, plutot que des chemins
+    # en dur qui ne valent que pour une machine.
+    $dossiers = @(
+        "$env:USERPROFILE\Downloads",
+        "$env:USERPROFILE\Desktop",
+        "$env:LOCALAPPDATA\Programs\Godot",
+        "$env:ProgramFiles\Godot",
+        (Split-Path -Parent $racine)
+    )
+    $Godot = $dossiers |
+        Where-Object { Test-Path $_ } |
+        ForEach-Object { Get-ChildItem -Path $_ -Filter "Godot*.exe" -File -Recurse -Depth 1 -ErrorAction SilentlyContinue } |
+        Where-Object { $_.Name -notlike "*console*" } |
+        Sort-Object Name -Descending |
+        Select-Object -First 1 -ExpandProperty FullName
 }
 
 if (-not $Godot) {
     Write-Host "Godot introuvable. Donne le chemin :"
     Write-Host "  .\outils\jouer.ps1 C:\chemin\vers\Godot.exe"
+    Write-Host "ou une bonne fois pour toutes :"
+    Write-Host "  setx GODOT C:\chemin\vers\Godot.exe"
     exit 1
 }
+
+Write-Host "Godot : $Godot"
 
 & $Godot --path $racine
