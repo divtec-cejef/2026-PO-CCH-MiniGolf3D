@@ -4,6 +4,7 @@
   python outils/commande.py gachette on  maintenir BtnA pour armer ; off = le club tranche seul
   python outils/commande.py tir 150      pic minimal d'une vraie frappe, en deg/s
   python outils/commande.py calme 60     vitesse sous laquelle le club est au calme
+  python outils/commande.py ecran 80     retroeclairage 0-255, a regler sur le stand
   python outils/commande.py zone 10      zone morte de la visee, en deg/s
   python outils/commande.py duree 2.5    secondes arme avant de rendre la visee (mode auto)
   python outils/commande.py fraction 0.8 part du pic qui declenche le tir

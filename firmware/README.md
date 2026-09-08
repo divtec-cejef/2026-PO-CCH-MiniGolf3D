@@ -133,6 +133,7 @@ python outils/commande.py calib        recalibre, compte a rebours de 5 s
 python outils/commande.py gachette on  maintenir BtnA pour armer ; off = le club tranche seul
 python outils/commande.py tir 150      pic minimal d'une vraie frappe, en deg/s
 python outils/commande.py calme 60     vitesse sous laquelle le club est au calme
+python outils/commande.py ecran 80     retroeclairage 0-255, a regler sur le stand
 python outils/commande.py zone 10      zone morte de la visee, en deg/s
 python outils/commande.py duree 2.5    secondes arme avant de rendre la visee (mode auto)
 python outils/commande.py fraction 0.8 part du pic qui declenche le tir
@@ -149,11 +150,11 @@ envoyée sans préciser l'interface part sur la mauvaise et le club ne reçoit r
 
 ## Ce que le club envoie
 
-Un paquet UDP toutes les ~15 ms sur le port **4210**, sept champs séparés par `;` :
+Un paquet UDP toutes les ~15 ms sur le port **4210**, huit champs séparés par `;` :
 
 ```
-yaw;pic;tir;vise;incl;etat;perp
--12.4;0;3;1.8;2.3;0;9
+yaw;pic;tir;vise;incl;etat;perp;bat
+-12.4;0;3;1.8;2.3;0;9;73
 ```
 
 | Champ | Sens |
@@ -165,6 +166,7 @@ yaw;pic;tir;vise;incl;etat;perp
 | `incl` | inclinaison du club par rapport à sa position de calibration, en degrés |
 | `etat` | 0 le joueur vise, 1 il recule, 2 il descend, 3 le coup est parti |
 | `perp` | vitesse de la bascule du manche, perpendiculaire à la verticale, en °/s |
+| `bat` | niveau de batterie du club en %, relu deux fois par seconde |
 
 Les trois premiers champs suffisent à jouer ; les quatre autres servent à régler les
 seuils (`outils/mesure_swing.py`) et à rendre la visée fluide côté jeu : `vise` permet
@@ -199,6 +201,7 @@ Dans `club.py` :
 |---|---|
 | `GACHETTE` | `True` : c'est `BtnA` qui arme. `False` : le club tranche seul |
 | `DUREE_CLIC` | en dessous l'appui est un clic (recalibration), au-dessus une gâchette |
+| `LUMINOSITE` | rétroéclairage appliqué après la calibration, 0-255 |
 | `SEUIL_TIR` | pic minimal d'une vraie frappe, en °/s |
 | `SEUIL_CALME` | au-delà, le club n'est plus en train de viser |
 | `ZONE_MORTE` | en dessous, la rotation est du bruit et la visée ne bouge pas |
