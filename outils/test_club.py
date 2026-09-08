@@ -147,8 +147,10 @@ def jouer(samples, gachette=True):
         fillScreen=lambda c: None,
         Label=FauxLabel,
         FONTS=types.SimpleNamespace(DejaVu18=0),
+        setBrightness=lambda n: None,
     )
     faux_m5.BtnA = FauxBtn()
+    faux_m5.Power = types.SimpleNamespace(getBatteryLevel=lambda: 73)
 
     sys.modules["time"] = faux_time
     sys.modules["socket"] = faux_socket
@@ -162,12 +164,14 @@ def jouer(samples, gachette=True):
 
     lignes = [l.split(";") for l in envoyes]
     return {
+        "champs": [len(c) for c in lignes],
         "yaw": [float(c[0]) for c in lignes],
         "pic": [float(c[1]) for c in lignes],
         "tir": [int(c[2]) for c in lignes],
         "incl": [float(c[4]) for c in lignes],
         "etat": [int(c[5]) for c in lignes],
         "perp": [float(c[6]) for c in lignes],
+        "batterie": [int(c[7]) for c in lignes],
     }
 
 
@@ -219,6 +223,8 @@ verifier("la visee ne bouge plus des l'appui", gele < 0.01)
 verifier("visee restauree apres le tir",
          abs(r["yaw"][i_tir] - r["yaw"][i_appui - 1]) < 0.01)
 verifier("pas de derive de visee a l'arret", abs(r["yaw"][95]) < 0.01)
+verifier("le paquet porte ses huit champs", set(r["champs"]) == {8})
+verifier("la batterie est dans le paquet", set(r["batterie"]) == {73})
 
 # --- le meme swing, gachette relachee -----------------------------------------
 # Le vrai gain de la gachette : sans elle rien ne peut partir. Marcher avec le

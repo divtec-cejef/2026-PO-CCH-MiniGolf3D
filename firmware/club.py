@@ -58,6 +58,12 @@ FRACTION_PIC = 0.8       # part du pic sous laquelle l'impact est considere pass
 DUREE_CALME = 600        # ms de calme dans un geste sans frappe : le joueur renonce
 DUREE_MAX = 2500         # ms arme sans frappe reconnue avant de rendre la visee
 DUREE_CLIC = 400         # ms : au-dela, l'appui est une gachette, pas un clic
+# l'ecran ne sert qu'a la calibration et a lire le dernier coup : il reste lisible
+# bien avant le maximum, et le retroeclairage est le gros poste de consommation
+# apres la radio. Reglable a chaud (commande.py ecran) : « lisible » depend de la
+# lumiere du stand, ca ne se decide pas depuis un bureau.
+LUMINOSITE = 80          # 0-255, applique apres la calibration
+PERIODE_BATTERIE = 200   # tours de boucle entre deux lectures, soit ~2 s
 
 
 def calibrer(n=200):
@@ -97,6 +103,9 @@ titre = Widgets.Label("", 5, 10, 1.0, 0xFFFFFF, 0x000000, Widgets.FONTS.DejaVu18
 mesure = Widgets.Label("", 5, 45, 1.0, 0x00FF00, 0x000000, Widgets.FONTS.DejaVu18)
 
 biais, haut = preparer()
+# baisse seulement maintenant : le compte a rebours de calibration, lui, doit se
+# lire a bout de bras
+Widgets.setBrightness(LUMINOSITE)
 
 # sans ca l'ESP32 met sa radio en veille entre deux balises et expedie les
 # paquets par salves de 200 ms : la visee avancerait par a-coups
@@ -131,6 +140,7 @@ incl = 0.0
 lisse = [0.0, 0.0, 1.0]
 affiche = 0
 retombe = 0
+batterie = 0
 tenu_avant = False
 appuye = 0
 tir_avant = 0
@@ -259,9 +269,14 @@ while True:
             yaw = yaw_avant
             pic = 0.0
 
+    # lire la batterie coute une conversion analogique : deux fois par seconde
+    # suffit pour une pile qui se vide en une heure
+    if n % PERIODE_BATTERIE == 0:
+        batterie = Power.getBatteryLevel()
+
     try:
-        sock.send(("%.1f;%.0f;%d;%.1f;%.1f;%d;%.0f"
-                   % (yaw, pic, tir, vise, incl, etat, perp)).encode())
+        sock.send(("%.1f;%.0f;%d;%.1f;%.1f;%d;%.0f;%d"
+                   % (yaw, pic, tir, vise, incl, etat, perp, batterie)).encode())
     except OSError:
         # un paquet perdu n'est pas grave, le club ne doit pas mourir pour ca
         pass
@@ -326,6 +341,10 @@ while True:
             elif mots[0] == "axe":
                 AXE_PERP = mots[1] == "perp"
                 titre.setText("axe %s" % mots[1])
+            elif mots[0] == "ecran":
+                LUMINOSITE = int(mots[1])
+                Widgets.setBrightness(LUMINOSITE)
+                titre.setText("ecran %d" % LUMINOSITE)
             elif mots[0] == "zone":
                 ZONE_MORTE = float(mots[1])
                 titre.setText("zone %.1f" % ZONE_MORTE)
