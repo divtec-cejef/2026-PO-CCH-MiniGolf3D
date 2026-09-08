@@ -24,21 +24,40 @@ PERIODE = 10
 # pivoter le manche autour de la verticale, putter le fait basculer comme un
 # pendule, donc autour d'un axe horizontal. On mesure les deux separement et la
 # frappe se lit sur la composante perpendiculaire a la verticale.
-# Ce choix vient d'un raisonnement, pas encore d'une mesure : tant que la seance
-# de mesure n'a pas eu lieu, il reste commutable a distance (commande.py axe).
+# Mesure club en main : la rotation verticale monte a 365 deg/s en tenant le club
+# immobile, pour 229 seulement en puttant — inutilisable. La bascule fait 40 au
+# repos contre 392 en frappant. C'est donc elle. Reste commutable (commande.py axe).
 AXE_PERP = True
 
-# L'armement, lui, ne se lit pas sur le gyro : preparer un coup leve la tete du
-# club, et cette inclinaison se lit sur l'accelerometre. Elle est absolue et ne
-# derive pas, contrairement a tout ce qui vient d'une integration.
-SEUIL_ELEVATION = 22.0   # degres de bascule a partir desquels le joueur arme
-RETOUR_ELEVATION = 12.0  # degres sous lesquels il a repose le club : annulation
-SEUIL_TIR = 350.0        # deg/s : au-dela, le geste est une vraie frappe
-SEUIL_FIN = 150.0        # deg/s : en dessous, le club est a l'arret
+# Le capteur se fixe contre la main haute, bouton sous le pouce, la ou une prise
+# de putting appuie deja : c'est le joueur qui dit quand il frappe, plus le club
+# qui le devine. Tenir la gachette gele la visee et arme le coup, relacher rend la
+# visee, un clic recalibre. La vitesse de rotation etant la meme en tout point
+# d'un corps rigide, deplacer le stick du manche vers la poignee ne change aucun
+# des seuils ci-dessous — seul le vecteur `haut` est a relever dans le nouveau
+# montage, ce que la calibration fait deja.
+# Le mode d'avant, ou le club tranchait seul sur la vitesse, reste joignable par
+# `commande.py gachette off` : filet de secours si le bouton lache le jour J.
+GACHETTE = True
+
+# Tous les seuils sortent de mesures faites club en main (cf PLAN_M5) : au repos
+# la bascule plafonne a 40 deg/s, en visant a 31, en marchant a 28 ; un backswing
+# monte a 126 et une frappe a 183 (douce) ou 367 (franche).
+# L'inclinaison, elle, ne decide de rien : elle vient de l'accelerometre, qui lit
+# la gravite **plus** l'acceleration du club. Des que le club bouge, la deuxieme
+# domine et l'inclinaison saute de 15 degres en 15 ms. Mesure a l'appui. Elle
+# reste envoyee au PC comme telemetrie, mais aucune decision ne s'appuie dessus.
+SEUIL_CALME = 60.0       # deg/s : au-dela, le club n'est plus en train de viser
+# la gachette supprime le faux armement, pas un faux pic une fois le geste
+# commence : sous 150, un deuxieme recul (126 mesure) passerait pour la frappe et
+# la balle partirait a puissance minimale
+SEUIL_TIR = 150.0        # deg/s : pic minimal d'une vraie frappe
 LISSAGE = 0.25           # part de la nouvelle mesure dans l'inclinaison lissee
-ZONE_MORTE = 3.0         # deg/s : sous ce bruit residuel, la visee n'integre pas
+ZONE_MORTE = 10.0        # deg/s : sous ce bruit residuel, la visee n'integre pas
 FRACTION_PIC = 0.8       # part du pic sous laquelle l'impact est considere passe
+DUREE_CALME = 600        # ms de calme dans un geste sans frappe : le joueur renonce
 DUREE_MAX = 2500         # ms arme sans frappe reconnue avant de rendre la visee
+DUREE_CLIC = 400         # ms : au-dela, l'appui est une gachette, pas un clic
 
 
 def calibrer(n=200):
@@ -101,6 +120,7 @@ ordres.setblocking(False)
 VISE = 0
 RECUL = 1
 DESCENTE = 2
+ATTENTE = 3
 
 yaw = 0.0
 yaw_avant = 0.0
@@ -111,9 +131,13 @@ incl = 0.0
 lisse = [0.0, 0.0, 1.0]
 affiche = 0
 retombe = 0
-# le club doit etre redescendu avant de pouvoir armer a nouveau : sinon le
-# follow-through, qui laisse la tete en l'air, rearme aussitot apres le tir
-repose = True
+tenu_avant = False
+appuye = 0
+tir_avant = 0
+# un nouveau geste ne peut commencer qu'apres un retour au calme : sinon la fin
+# d'une frappe, encore rapide, rearme et repart pour un deuxieme tir
+pret = True
+calme = time.ticks_ms()
 depuis = time.ticks_ms()
 n = 0
 t = time.ticks_ms()
@@ -123,6 +147,7 @@ while True:
     maintenant = time.ticks_ms()
     dt = time.ticks_diff(maintenant, t) / 1000.0
     t = maintenant
+    tenu = BtnA.isPressed()
 
     g = Imu.getGyro()
     gx = g[0] - biais[0]
@@ -149,59 +174,87 @@ while True:
     cos = (lisse[0] * haut[0] + lisse[1] * haut[1] + lisse[2] * haut[2]) / na
     incl = math.degrees(math.acos(max(-1.0, min(1.0, cos))))
 
+    # ce qui autorise un nouveau geste, et ce qui dit qu'il commence : la gachette
+    # quand elle est branchee, la vitesse de bascule du manche sinon
+    repos = (not tenu) if GACHETTE else (frappe < SEUIL_CALME)
+    debut = tenu if GACHETTE else (frappe > SEUIL_CALME)
+
     if etat == VISE:
-        # repose = en bas **et** a l'arret : le follow-through passe par le bas a
-        # pleine vitesse, et le prendre pour un club repose rearmerait aussitot
-        if incl < RETOUR_ELEVATION and frappe < SEUIL_FIN:
-            repose = True
-        # on ne vise qu'avec le club repose. Apres un timeout, une annulation ou
-        # un follow-through, la tete est encore en l'air : ce qui la ramene au sol
-        # n'est pas une visee et ne doit pas deplacer la direction.
-        # Et sans zone morte, le bruit residuel du gyro s'integre en continu et la
-        # visee derive toute seule.
-        if repose and abs(vise) > ZONE_MORTE:
+        if repos:
+            pret = True
+        # on ne vise pas pendant que la gachette est tenue : c'est justement le
+        # moment ou la direction doit rester figee. Et sans zone morte le bruit
+        # residuel du gyro s'integre en continu : la visee derive alors toute seule
+        if pret and not debut and abs(vise) > ZONE_MORTE:
             yaw += vise * dt
-        if repose and incl > SEUIL_ELEVATION:
-            # le joueur a leve la tete du club : il prepare son coup
+        if pret and debut:
+            # le joueur arme : on gele la direction tout de suite, quitte a la
+            # rendre si le geste n'aboutit pas
             etat = RECUL
             yaw_avant = yaw
             pic = 0.0
-            repose = False
+            pret = False
             depuis = maintenant
+            calme = maintenant
 
-    elif time.ticks_diff(maintenant, depuis) > DUREE_MAX:
+    elif etat == ATTENTE:
+        # le coup est parti : la visee reste gelee jusqu'au retour au repos. Sans
+        # cette etape le club repasse a VISE en plein follow-through, et le jeu,
+        # qui avance la visee des qu'il lit VISE, la fait tourner a l'ecran
+        if repos:
+            etat = VISE
+
+    elif GACHETTE and not tenu:
+        # gachette relachee avant que la frappe soit reconnue : le joueur renonce
+        # et retrouve sa visee. S'il a lache pile a l'impact, le pic deja mesure
+        # vaut quand meme un tir.
+        if etat == DESCENTE and pic > SEUIL_TIR:
+            tir += 1
+            etat = ATTENTE
+        else:
+            pic = 0.0
+            etat = VISE
+        yaw = yaw_avant
+
+    elif not GACHETTE and time.ticks_diff(maintenant, depuis) > DUREE_MAX:
         # la frappe n'a pas ete reconnue : sans cette sortie la visee resterait
-        # gelee jusqu'a ce que le joueur pense a reposer le club
+        # gelee indefiniment. En mode gachette, c'est le relachement qui sort.
         etat = VISE
         yaw = yaw_avant
         pic = 0.0
 
     elif etat == RECUL:
-        # le recul est rapide lui aussi : on attend qu'il s'arrete en haut, sinon
-        # il passe pour la frappe et donne sa propre vitesse comme puissance
-        if frappe < SEUIL_FIN:
+        # on attend le haut du backswing, sinon le recul passe pour la frappe et
+        # donne sa propre vitesse comme puissance. Deux facons de le reconnaitre :
+        # le club s'arrete, ou il a deja commence a ralentir apres son pic. La
+        # deuxieme couvre le joueur qui enchaine sans marquer d'arret.
+        if frappe > pic:
+            pic = frappe
+        # le pic doit d'abord monter : sinon l'appui sur la gachette, club encore
+        # immobile, traverse le recul d'un trait et c'est le backswing qui tire
+        if pic > SEUIL_CALME and (frappe < SEUIL_CALME or frappe < pic * FRACTION_PIC):
             etat = DESCENTE
             pic = 0.0
             retombe = 0
-        elif incl < RETOUR_ELEVATION:
-            etat = VISE
-            yaw = yaw_avant
+            calme = maintenant
 
     else:
         if frappe > pic:
             pic = frappe
+        if frappe > SEUIL_CALME:
+            calme = maintenant
         if pic > SEUIL_TIR and frappe < pic * FRACTION_PIC:
             # le pic est passe : c'est l'instant de l'impact, pas la fin du
             # geste. Deux mesures de suite, pour qu'un creux isole ne tire pas.
             retombe += 1
             if retombe >= 2:
-                etat = VISE
+                etat = ATTENTE
                 yaw = yaw_avant
                 tir += 1
         else:
             retombe = 0
-        if pic < SEUIL_TIR and frappe < SEUIL_FIN and incl < RETOUR_ELEVATION:
-            # club repose sans avoir frappe : le joueur annule
+        if not GACHETTE and time.ticks_diff(maintenant, calme) > DUREE_CALME:
+            # le club s'est immobilise sans frapper : le joueur a renonce
             etat = VISE
             yaw = yaw_avant
             pic = 0.0
@@ -220,12 +273,22 @@ while True:
         affiche = tir
         mesure.setText("%.0f #%d" % (pic, tir))
 
-    if BtnA.wasClicked():
+    # on mesure la duree d'appui au lieu de s'en remettre a wasClicked() : sur
+    # l'appareil, un appui bref de 200 ms ne le declenchait pas. Un clic ne
+    # recalibre que si le club est calme et n'a pas tire pendant l'appui, sinon un
+    # swing rapide relancerait six secondes de compte a rebours en pleine partie.
+    if tenu and not tenu_avant:
+        appuye = maintenant
+        tir_avant = tir
+    if (not tenu and tenu_avant
+            and time.ticks_diff(maintenant, appuye) < DUREE_CLIC
+            and tir == tir_avant and frappe < SEUIL_CALME):
         biais, haut = preparer()
         yaw = 0.0
         etat = VISE
-        repose = True
+        pret = True
         t = time.ticks_ms()
+    tenu_avant = tenu
 
     # les ordres sont rares : les guetter cinq fois par seconde suffit, et ca
     # evite de lever une exception a chaque tour de boucle
@@ -249,20 +312,14 @@ while True:
                 biais, haut = preparer()
                 yaw = 0.0
                 etat = VISE
-                repose = True
+                pret = True
                 t = time.ticks_ms()
-            elif mots[0] == "elev":
-                SEUIL_ELEVATION = float(mots[1])
-                titre.setText("elev %.0f" % SEUIL_ELEVATION)
-            elif mots[0] == "retour":
-                RETOUR_ELEVATION = float(mots[1])
-                titre.setText("retour %.0f" % RETOUR_ELEVATION)
+            elif mots[0] == "calme":
+                SEUIL_CALME = float(mots[1])
+                titre.setText("calme %.0f" % SEUIL_CALME)
             elif mots[0] == "tir":
                 SEUIL_TIR = float(mots[1])
                 titre.setText("tir %.0f" % SEUIL_TIR)
-            elif mots[0] == "fin":
-                SEUIL_FIN = float(mots[1])
-                titre.setText("fin %.0f" % SEUIL_FIN)
             elif mots[0] == "fraction":
                 FRACTION_PIC = float(mots[1])
                 titre.setText("fraction %.2f" % FRACTION_PIC)
@@ -272,6 +329,9 @@ while True:
             elif mots[0] == "zone":
                 ZONE_MORTE = float(mots[1])
                 titre.setText("zone %.1f" % ZONE_MORTE)
+            elif mots[0] == "gachette":
+                GACHETTE = mots[1] == "on"
+                titre.setText("gachette %s" % mots[1])
             elif mots[0] == "duree":
                 DUREE_MAX = int(float(mots[1]) * 1000)
                 titre.setText("duree %.1f" % (DUREE_MAX / 1000.0))
