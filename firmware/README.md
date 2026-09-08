@@ -27,6 +27,20 @@ du WiFi : c'est là que le réseau se règle, pas dans le code.
    calibration.
 3. Lancer le jeu : `.\outils\jouer.ps1`
 
+## Viser, puis frapper
+
+Le stick se fixe **contre la main haute, bouton sous le pouce**.
+
+- **Bouton relâché** : le club vise. Tourner le manche tourne la flèche à l'écran.
+- **Bouton maintenu** : la visée se fige, le coup est armé. On peut swinguer.
+- **Relâcher sans avoir frappé** : le coup s'annule, la visée revient où elle était.
+- **Un clic** (appui bref, club immobile) : recalibration.
+
+C'est le joueur qui dit quand il frappe, le club n'a plus à le deviner : marcher
+avec le club en main ou viser vite ne peut plus déclencher un tir. Si le bouton
+lâche le jour de la démo, `python outils/commande.py gachette off` rend la décision
+au club — c'est alors la vitesse de bascule du manche qui tranche.
+
 Aucun câble, aucun outil à lancer côté PC pour le club. Si la visée ne répond pas,
 vérifier que l'adresse du PC est toujours celle inscrite dans `club.py` (`ipconfig`) :
 c'est le seul point qui peut bouger, le routeur pouvant attribuer une autre adresse.
@@ -106,6 +120,8 @@ bougé pendant la mesure : relancer.
 Deux façons, aucune ne demande le câble :
 
 - **Bouton `BtnA`** sur le club : un clic relance le compte à rebours et la mesure.
+  Un clic seulement — le maintien, lui, arme le coup. Le club ignore le clic s'il
+  est en train de bouger, pour qu'un swing ne déclenche pas 6 s de calibration.
 - **Depuis le PC** : `python outils/commande.py calib`
 
 À faire dès que la fixation du stick change sur le manche, ou si la visée dérive.
@@ -113,8 +129,14 @@ Deux façons, aucune ne demande le câble :
 ## Régler les seuils à distance
 
 ```
-python outils/commande.py seuil 1000   seuil de detection du swing
-python outils/commande.py fin 400      seuil de fin de swing
+python outils/commande.py calib        recalibre, compte a rebours de 5 s
+python outils/commande.py gachette on  maintenir BtnA pour armer ; off = le club tranche seul
+python outils/commande.py tir 150      pic minimal d'une vraie frappe, en deg/s
+python outils/commande.py calme 60     vitesse sous laquelle le club est au calme
+python outils/commande.py zone 10      zone morte de la visee, en deg/s
+python outils/commande.py duree 2.5    secondes arme avant de rendre la visee (mode auto)
+python outils/commande.py fraction 0.8 part du pic qui declenche le tir
+python outils/commande.py axe perp     composante de frappe : perp ou vert
 ```
 
 Le club écoute le port 4211. Les valeurs reviennent à celles du fichier au
@@ -127,19 +149,26 @@ envoyée sans préciser l'interface part sur la mauvaise et le club ne reçoit r
 
 ## Ce que le club envoie
 
-Un paquet UDP diffusé toutes les 20 ms sur le port **4210**, trois champs séparés
-par `;` :
+Un paquet UDP toutes les ~15 ms sur le port **4210**, sept champs séparés par `;` :
 
 ```
-yaw;pic;tir
--12.4;0;3
+yaw;pic;tir;vise;incl;etat;perp
+-12.4;0;3;1.8;2.3;0;9
 ```
 
 | Champ | Sens |
 |---|---|
 | `yaw` | angle de visée en degrés depuis la calibration |
-| `pic` | vitesse maximale atteinte par le dernier swing, en °/s |
-| `tir` | numéro du dernier tir, incrémenté à chaque swing terminé |
+| `pic` | vitesse maximale atteinte pendant la descente du dernier swing, en °/s |
+| `tir` | numéro du dernier tir, incrémenté à chaque frappe reconnue |
+| `vise` | vitesse de rotation autour de la verticale, signée, en °/s |
+| `incl` | inclinaison du club par rapport à sa position de calibration, en degrés |
+| `etat` | 0 le joueur vise, 1 il recule, 2 il descend, 3 le coup est parti |
+| `perp` | vitesse de la bascule du manche, perpendiculaire à la verticale, en °/s |
+
+Les trois premiers champs suffisent à jouer ; les quatre autres servent à régler les
+seuils (`outils/mesure_swing.py`) et à rendre la visée fluide côté jeu : `vise` permet
+à `jeu/capteur.gd` d'avancer la visée entre deux paquets au lieu de l'attendre.
 
 Le numéro de tir est renvoyé en boucle, pas une seule fois : un paquet UDP perdu ne
 fait donc pas rater une frappe. Côté jeu, `jeu/capteur.gd` déclenche un tir quand ce
@@ -168,9 +197,13 @@ Dans `club.py` :
 
 | Constante | Rôle |
 |---|---|
-| `SEUIL_DEBUT` | vitesse à partir de laquelle un geste compte comme un swing |
-| `SEUIL_FIN` | vitesse en dessous de laquelle le swing est considéré terminé |
+| `GACHETTE` | `True` : c'est `BtnA` qui arme. `False` : le club tranche seul |
+| `DUREE_CLIC` | en dessous l'appui est un clic (recalibration), au-dessus une gâchette |
+| `SEUIL_TIR` | pic minimal d'une vraie frappe, en °/s |
+| `SEUIL_CALME` | au-delà, le club n'est plus en train de viser |
 | `ZONE_MORTE` | en dessous, la rotation est du bruit et la visée ne bouge pas |
+| `FRACTION_PIC` | part du pic sous laquelle l'impact est considéré passé |
+| `AXE_PERP` | la frappe se lit sur la bascule du manche, pas sur la visée |
 
 Dans `jeu/jeu.gd` :
 

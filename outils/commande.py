@@ -1,7 +1,14 @@
-# Envoie un ordre au club par le reseau, sans cable.
-#   python outils/commande.py calib        recalibre (5 s de compte a rebours)
-#   python outils/commande.py seuil 1000   change le seuil de detection du swing
-#   python outils/commande.py fin 400      change le seuil de fin de swing
+"""Envoie un ordre au club par le reseau, sans cable.
+
+  python outils/commande.py calib        recalibre (5 s de compte a rebours)
+  python outils/commande.py gachette on  maintenir BtnA pour armer ; off = le club tranche seul
+  python outils/commande.py tir 150      pic minimal d'une vraie frappe, en deg/s
+  python outils/commande.py calme 60     vitesse sous laquelle le club est au calme
+  python outils/commande.py zone 10      zone morte de la visee, en deg/s
+  python outils/commande.py duree 2.5    secondes arme avant de rendre la visee (mode auto)
+  python outils/commande.py fraction 0.8 part du pic qui declenche le tir
+  python outils/commande.py axe perp     composante de frappe : perp ou vert
+"""
 
 import socket
 import sys
