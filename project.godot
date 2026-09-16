@@ -15,6 +15,10 @@ run/main_scene="res://jeu/jeu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Sons="*uid://dbco5lpjcx35x"
+
 [physics]
 
 common/physics_ticks_per_second=120
