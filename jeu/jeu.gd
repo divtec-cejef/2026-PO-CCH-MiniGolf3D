@@ -14,7 +14,7 @@ const PUISSANCE_MAX := 9.0
 const VITESSE_CHARGE := 7.0
 const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
-const AMORTI_SABLE := 6.0
+const AMORTI_SABLE := 3.0
 const AMORTI_NORMAL := 0.6
 # bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
 const PIC_MIN := 500.0
