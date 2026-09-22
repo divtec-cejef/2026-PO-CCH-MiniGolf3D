@@ -14,7 +14,7 @@ const PUISSANCE_MAX := 9.0
 const VITESSE_CHARGE := 7.0
 const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
-const AMORTI_SABLE := 6.0
+const AMORTI_SABLE := 3.0
 const AMORTI_NORMAL := 0.6
 # bornes du pic de swing, mesurees club en main : un putt doux culmine a 183 deg/s
 # de bascule, un putt franc a 392. PIC_MIN vaut SEUIL_TIR du club : en dessous
