@@ -16,14 +16,10 @@ const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
 const AMORTI_SABLE := 6.0
 const AMORTI_NORMAL := 0.6
-# bornes du pic de swing, mesurees club en main : un putt doux culmine a 183 deg/s
-# de bascule, un putt franc a 392. PIC_MIN vaut SEUIL_TIR du club : en dessous
-# aucun coup n'est reconnu, la bande servirait pour rien
-const PIC_MIN := 150.0
-const PIC_MAX := 400.0
+# bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
+const PIC_MIN := 500.0
+const PIC_MAX := 900.0
 const SENS_VISEE := -1.0
-# la camera suit la direction visee : trop lente, elle donne une visee molle
-const SUIVI_CAMERA := 12.0
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -45,17 +41,14 @@ var trou_fait := false
 var depart := Vector3.ZERO
 var dernier_coup := Vector3.ZERO
 var zones_sable := 0
-var capteur_vu := false
 var capteur := Capteur.new()
 
 
 func _ready() -> void:
 	add_child(capteur)
-	# un enfant est traite apres son parent : sans cette priorite, la visee lue
-	# ici serait toujours celle de l'image precedente
-	capteur.process_priority = -1
 	capteur.frappe.connect(_sur_frappe)
-	charger(0)
+	# -1 = Grand Prix ; sinon index de la map choisie seule dans le menu
+	charger(Partie.map_seule if Partie.map_seule >= 0 else 0)
 
 
 func charger(i: int) -> void:
@@ -142,12 +135,9 @@ func direction() -> Vector3:
 
 
 func _process(delta: float) -> void:
-	# le club se tait pendant sa calibration et en revient avec une visee remise a
-	# zero : sans reancrer, l'angle du jeu sauterait d'un ecart arbitraire
-	var vu := capteur.actif()
-	if vu and not capteur_vu:
-		ancrer_visee()
-	capteur_vu = vu
+	if Input.is_action_just_pressed("ui_cancel"):
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
+		return
 
 	viseur.global_position = balle.global_position
 	viseur.rotation.y = angle
@@ -163,12 +153,13 @@ func _process(delta: float) -> void:
 		return
 
 	if capteur.actif():
-		# le club quitte l'etat 0 des que le joueur tient la gachette : la visee se
-		# fige la, et il peut encore annuler en relachant sans frapper
+		# le club passe a 1 des que le joueur leve la tete du club : la visee se
+		# fige la, et il peut encore annuler en reposant le club
 		if capteur.etat == 0:
-			# le lissage vit dans capteur.gd, qui avance la visee entre deux
-			# paquets : relisser ici ne rajouterait que du retard
-			angle = angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
+			var vise := angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
+			# le club envoie regulierement mais le WiFi livre par a-coups de 40 a
+			# 60 ms : on glisse vers la valeur recue au lieu d'y sauter
+			angle = lerp_angle(angle, vise, minf(delta * 20.0, 1.0))
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
 	# visee qui a derive sans avoir a recalibrer en pleine partie
@@ -194,12 +185,6 @@ func _process(delta: float) -> void:
 	var ratio := puissance / PUISSANCE_MAX
 	fleche.scale.z = 1.6 + ratio * 2.4
 	fleche.position.z = -(0.35 + fleche.scale.z * 0.5)
-
-	# avec le club, la jauge suit le pic du swing : elle monte pendant le geste
-	# et garde la puissance du coup joue, le club ne remettant son pic a zero
-	# qu'au swing suivant
-	if capteur.actif() and not charge:
-		ratio = puissance_du_pic(capteur.pic) / PUISSANCE_MAX if capteur.pic > 0.0 else 0.0
 	hud.maj_jauge(ratio)
 
 
@@ -211,16 +196,12 @@ func tirer() -> void:
 	maj_hud()
 
 
-func puissance_du_pic(pic_swing: float) -> float:
-	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
-	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
-	return PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
-
-
 func _sur_frappe(pic_swing: float) -> void:
 	if trou_fait or not balle.arretee():
 		return
-	puissance = puissance_du_pic(pic_swing)
+	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
+	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
+	puissance = PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
 	tirer()
 	puissance = 0.0
 
@@ -228,7 +209,7 @@ func _sur_frappe(pic_swing: float) -> void:
 func suivre_camera(delta: float) -> void:
 	var cible := balle.global_position
 	var voulue := cible - direction() * 3.8 + Vector3.UP * 3.0
-	camera.global_position = camera.global_position.lerp(voulue, min(delta * SUIVI_CAMERA, 1.0))
+	camera.global_position = camera.global_position.lerp(voulue, min(delta * 8.0, 1.0))
 	camera.look_at(cible + Vector3.UP * 0.35, Vector3.UP)
 
 
@@ -252,14 +233,18 @@ func _sur_trou(corps: Node3D) -> void:
 	total += coups
 	balle.freeze = true
 	viseur.visible = false
-	hud.afficher("Trou %d réussi en %d coups" % [index + 1, coups])
+	hud.afficher("")  # la bannière du module Sons annonce le score
 	maj_hud()
 
 	await get_tree().create_timer(1.6).timeout
-	if index + 1 < MAPS.size():
+	if Partie.map_seule >= 0:
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
+	elif index + 1 < MAPS.size():
 		charger(index + 1)
 	else:
 		hud.afficher("Parcours terminé — %d coups au total" % total)
+		await get_tree().create_timer(3.5).timeout
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
 
 
 func _sur_eau(corps: Node3D) -> void:
