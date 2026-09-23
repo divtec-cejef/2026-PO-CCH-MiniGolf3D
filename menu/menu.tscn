@@ -1,0 +1,214 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://menu/menu.gd" id="1_menu"]
+
+[sub_resource type="Gradient" id="Gradient_fond"]
+colors = PackedColorArray(0.09, 0.27, 0.15, 1, 0.03, 0.1, 0.06, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fond"]
+gradient = SubResource("Gradient_fond")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.13, 0.36, 0.19, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_survol"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.19, 0.48, 0.26, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.3, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_presse"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.26, 0.13, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="LabelSettings" id="LabelSettings_titre"]
+font_size = 76
+font_color = Color(1, 0.92, 0.55, 1)
+outline_size = 16
+outline_color = Color(0.05, 0.12, 0.07, 1)
+shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_offset = Vector2(3, 4)
+
+[node name="Menu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Fond" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_fond")
+
+[node name="Titre" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 64.0
+offset_bottom = 170.0
+grow_horizontal = 2
+label_settings = SubResource("LabelSettings_titre")
+horizontal_alignment = 1
+text = "MiniGolf 3D"
+
+[node name="Centre" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panneaux" type="VBoxContainer" parent="Centre"]
+layout_mode = 2
+
+[node name="PanneauPrincipal" type="VBoxContainer" parent="Centre/Panneaux"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="BoutonJouer" type="Button" parent="Centre/Panneaux/PanneauPrincipal"]
+custom_minimum_size = Vector2(340, 68)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "Jouer"
+
+[node name="BoutonQuitter" type="Button" parent="Centre/Panneaux/PanneauPrincipal"]
+custom_minimum_size = Vector2(340, 68)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "Quitter"
+
+[node name="PanneauJouer" type="VBoxContainer" parent="Centre/Panneaux"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BoutonGrandPrix" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.7, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "Grand Prix — les 5 parcours"
+
+[node name="EtiquetteOu" type="Label" parent="Centre/Panneaux/PanneauJouer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+text = "— ou un parcours seul —"
+
+[node name="BoutonParcours1" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "1 — La ligne droite"
+
+[node name="BoutonParcours2" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "2 — Le virage au sable"
+
+[node name="BoutonParcours3" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "3 — Le pont sur la rivière"
+
+[node name="BoutonParcours4" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "4 — Le zigzag"
+
+[node name="BoutonParcours5" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(460, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "5 — L'île finale"
+
+[node name="BoutonRetour" type="Button" parent="Centre/Panneaux/PanneauJouer"]
+custom_minimum_size = Vector2(200, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_font_sizes/font_size = 19
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "Retour"
