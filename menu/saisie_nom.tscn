@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://menu/saisie_nom.gd" id="1_saisie"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cadre"]
+content_margin_left = 28.0
+content_margin_top = 22.0
+content_margin_right = 28.0
+content_margin_bottom = 22.0
+bg_color = Color(0.08, 0.2, 0.12, 0.97)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.84, 0.3, 0.9)
+
+[node name="SaisieNom" type="CanvasLayer"]
+layer = 60
+script = ExtResource("1_saisie")
+
+[node name="Voile" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.45)
+
+[node name="Panneau" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Cadre" type="PanelContainer" parent="Panneau"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cadre")
+
+[node name="Boite" type="VBoxContainer" parent="Panneau/Cadre"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Etiquette" type="Label" parent="Panneau/Cadre/Boite"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.55, 1)
+theme_override_font_sizes/font_size = 27
+horizontal_alignment = 1
+text = "Top 10 ! Ton nom :"
+
+[node name="Champ" type="LineEdit" parent="Panneau/Cadre/Boite"]
+custom_minimum_size = Vector2(320, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+placeholder_text = "Ton nom"
+max_length = 12
+
+[node name="BoutonValider" type="Button" parent="Panneau/Cadre/Boite"]
+custom_minimum_size = Vector2(320, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Valider"

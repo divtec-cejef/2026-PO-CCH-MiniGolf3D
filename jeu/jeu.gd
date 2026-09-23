@@ -238,12 +238,14 @@ func _sur_trou(corps: Node3D) -> void:
 
 	await get_tree().create_timer(1.6).timeout
 	if Partie.map_seule >= 0:
+		await _enregistrer_score("map_%d" % (Partie.map_seule + 1), coups)
 		get_tree().change_scene_to_file("res://menu/menu.tscn")
 	elif index + 1 < MAPS.size():
 		charger(index + 1)
 	else:
 		hud.afficher("Parcours terminé — %d coups au total" % total)
-		await get_tree().create_timer(3.5).timeout
+		await get_tree().create_timer(1.5).timeout
+		await _enregistrer_score("grand_prix", total)
 		get_tree().change_scene_to_file("res://menu/menu.tscn")
 
 
@@ -266,3 +268,13 @@ func _sur_sortie_sable(corps: Node3D) -> void:
 	zones_sable = max(zones_sable - 1, 0)
 	if zones_sable == 0:
 		balle.linear_damp = AMORTI_NORMAL
+
+
+## Si le score entre au top 10, demande le nom du joueur et l'enregistre.
+func _enregistrer_score(cle: String, valeur: int) -> void:
+	if not Scores.qualifie(cle, valeur):
+		return
+	var boite := preload("res://menu/saisie_nom.tscn").instantiate()
+	add_child(boite)
+	var nom: String = await boite.valide
+	Scores.ajouter(cle, nom, valeur)
