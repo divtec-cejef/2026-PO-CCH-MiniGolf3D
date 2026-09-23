@@ -14,14 +14,9 @@ const PUISSANCE_MAX := 9.0
 const VITESSE_CHARGE := 7.0
 const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
-const AMORTI_SABLE := 6.0
+const AMORTI_SABLE := 3.0
 const AMORTI_NORMAL := 0.6
-# bornes du pic de swing, mesurees club en main : un putt doux culmine a 183 deg/s
-# de bascule, un putt franc a 392. PIC_MIN vaut SEUIL_TIR du club : en dessous
-# aucun coup n'est reconnu, la bande servirait pour rien
-const PIC_MIN := 150.0
-const PIC_MAX := 400.0
-const SENS_VISEE := -1.0
+const SENS_VISEE := 1.0
 # la camera suit la direction visee : trop lente, elle donne une visee molle
 const SUIVI_CAMERA := 12.0
 
@@ -44,9 +39,11 @@ var total := 0
 var trou_fait := false
 var depart := Vector3.ZERO
 var dernier_coup := Vector3.ZERO
+var centre_camera := Vector3.ZERO
 var zones_sable := 0
 var capteur_vu := false
 var capteur := Capteur.new()
+var geste := TirAuto.new()
 
 
 func _ready() -> void:
@@ -54,8 +51,12 @@ func _ready() -> void:
 	# un enfant est traite apres son parent : sans cette priorite, la visee lue
 	# ici serait toujours celle de l'image precedente
 	capteur.process_priority = -1
-	capteur.frappe.connect(_sur_frappe)
-	charger(0)
+	capteur.mesure.connect(_sur_mesure)
+	capteur.rupture.connect(geste.interrompre)
+	capteur.pause_mesures.connect(geste.suspendre)
+	geste.frappe.connect(_sur_geste)
+	# -1 = Grand Prix ; sinon index de la map choisie seule dans le menu
+	charger(Partie.map_seule if Partie.map_seule >= 0 else 0)
 
 
 func charger(i: int) -> void:
@@ -125,6 +126,7 @@ func poser_balle(p: Vector3) -> void:
 	balle.freeze = false
 	balle.linear_damp = AMORTI_NORMAL
 	dernier_coup = pos
+	centre_camera = balle.global_position
 	puissance = 0.0
 	charge = false
 	ancrer_visee()
@@ -134,7 +136,7 @@ func poser_balle(p: Vector3) -> void:
 # a ete posee, et l'angle du jeu suit les ecarts a partir de la
 func ancrer_visee() -> void:
 	angle_ref = angle
-	yaw_ref = capteur.yaw
+	yaw_ref = geste.yaw
 
 
 func direction() -> Vector3:
@@ -142,16 +144,19 @@ func direction() -> Vector3:
 
 
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("ui_cancel"):
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
+		return
+
 	# le club se tait pendant sa calibration et en revient avec une visee remise a
 	# zero : sans reancrer, l'angle du jeu sauterait d'un ecart arbitraire
-	var vu := capteur.actif()
+	var vu := capteur.actif() and capteur.brut_disponible
 	if vu and not capteur_vu:
 		ancrer_visee()
 	capteur_vu = vu
+	hud.statut_club(geste.message if vu else "Club absent ou firmware ancien — clavier disponible")
 
 	viseur.global_position = balle.global_position
-	viseur.rotation.y = angle
-	suivre_camera(delta)
 
 	if balle.global_position.y < -12.0:
 		penalite()
@@ -160,25 +165,27 @@ func _process(delta: float) -> void:
 	var jouable := not trou_fait and balle.arretee()
 	viseur.visible = jouable
 	if not jouable:
+		suivre_camera(delta)
 		return
 
-	if capteur.actif():
-		# le club quitte l'etat 0 des que le joueur tient la gachette : la visee se
-		# fige la, et il peut encore annuler en relachant sans frapper
-		if capteur.etat == 0:
-			# le lissage vit dans capteur.gd, qui avance la visee entre deux
-			# paquets : relisser ici ne rajouterait que du retard
-			angle = angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
+	if vu and not geste.verrouille():
+		angle = angle_ref + deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE
+	viseur.rotation.y = angle
+	suivre_camera(delta)
+	# Le clavier ne doit pas contourner le verrou pendant un swing ou la remise au repos.
+	if vu and geste.verrouille():
+		hud.maj_jauge(geste.force)
+		return
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
 	# visee qui a derive sans avoir a recalibrer en pleine partie
 	if Input.is_action_pressed("ui_left"):
 		angle += VITESSE_VISEE * delta
-		yaw_ref = capteur.yaw
+		yaw_ref = geste.yaw
 		angle_ref = angle
 	if Input.is_action_pressed("ui_right"):
 		angle -= VITESSE_VISEE * delta
-		yaw_ref = capteur.yaw
+		yaw_ref = geste.yaw
 		angle_ref = angle
 
 	if Input.is_action_pressed("ui_accept"):
@@ -195,11 +202,9 @@ func _process(delta: float) -> void:
 	fleche.scale.z = 1.6 + ratio * 2.4
 	fleche.position.z = -(0.35 + fleche.scale.z * 0.5)
 
-	# avec le club, la jauge suit le pic du swing : elle monte pendant le geste
-	# et garde la puissance du coup joue, le club ne remettant son pic a zero
-	# qu'au swing suivant
-	if capteur.actif() and not charge:
-		ratio = puissance_du_pic(capteur.pic) / PUISSANCE_MAX if capteur.pic > 0.0 else 0.0
+	# la jauge suit la puissance estimee avec la vitesse de rotation
+	if vu and not charge:
+		ratio = geste.force
 	hud.maj_jauge(ratio)
 
 
@@ -211,25 +216,12 @@ func tirer() -> void:
 	maj_hud()
 
 
-func puissance_du_pic(pic_swing: float) -> float:
-	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
-	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
-	return PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
-
-
-func _sur_frappe(pic_swing: float) -> void:
-	if trou_fait or not balle.arretee():
-		return
-	puissance = puissance_du_pic(pic_swing)
-	tirer()
-	puissance = 0.0
-
-
 func suivre_camera(delta: float) -> void:
 	var cible := balle.global_position
-	var voulue := cible - direction() * 3.8 + Vector3.UP * 3.0
-	camera.global_position = camera.global_position.lerp(voulue, min(delta * SUIVI_CAMERA, 1.0))
-	camera.look_at(cible + Vector3.UP * 0.35, Vector3.UP)
+	# Lisser le suivi de la balle, pas la rotation demandee par le joueur.
+	centre_camera = centre_camera.lerp(cible, min(delta * SUIVI_CAMERA, 1.0))
+	camera.global_position = centre_camera - direction() * 3.8 + Vector3.UP * 3.0
+	camera.look_at(centre_camera + Vector3.UP * 0.35, Vector3.UP)
 
 
 func penalite() -> void:
@@ -252,14 +244,20 @@ func _sur_trou(corps: Node3D) -> void:
 	total += coups
 	balle.freeze = true
 	viseur.visible = false
-	hud.afficher("Trou %d réussi en %d coups" % [index + 1, coups])
+	hud.afficher("")  # la bannière du module Sons annonce le score
 	maj_hud()
 
 	await get_tree().create_timer(1.6).timeout
-	if index + 1 < MAPS.size():
+	if Partie.map_seule >= 0:
+		await _enregistrer_score("map_%d" % (Partie.map_seule + 1), coups)
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
+	elif index + 1 < MAPS.size():
 		charger(index + 1)
 	else:
 		hud.afficher("Parcours terminé — %d coups au total" % total)
+		await get_tree().create_timer(1.5).timeout
+		await _enregistrer_score("grand_prix", total)
+		get_tree().change_scene_to_file("res://menu/menu.tscn")
 
 
 func _sur_eau(corps: Node3D) -> void:
@@ -281,3 +279,36 @@ func _sur_sortie_sable(corps: Node3D) -> void:
 	zones_sable = max(zones_sable - 1, 0)
 	if zones_sable == 0:
 		balle.linear_damp = AMORTI_NORMAL
+
+
+## Si le score entre au top 10, demande le nom du joueur et l'enregistre.
+func _enregistrer_score(cle: String, valeur: int) -> void:
+	if not Scores.qualifie(cle, valeur):
+		return
+	var boite := preload("res://menu/saisie_nom.tscn").instantiate()
+	add_child(boite)
+	var nom: String = await boite.valide
+	Scores.ajouter(cle, nom, valeur)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
+		if capteur.actif() and capteur.brut_disponible and balle.arretee() and not trou_fait:
+			geste.commencer()
+			charge = false
+			puissance = 0.0
+			ancrer_visee()
+
+
+func _sur_mesure(gyro: Vector3, accel: Vector3, dt: float) -> void:
+	geste.mesurer(gyro, accel, dt, not trou_fait and balle.arretee())
+
+
+func _sur_geste(ratio: float, yaw_verrouille: float) -> void:
+	if trou_fait or not balle.arretee():
+		return
+	# On utilise explicitement la direction verrouillee, meme entre deux images.
+	angle = angle_ref + deg_to_rad(yaw_verrouille - yaw_ref) * SENS_VISEE
+	puissance = lerpf(PUISSANCE_MIN, PUISSANCE_MAX, ratio)
+	tirer()
+	puissance = 0.0
