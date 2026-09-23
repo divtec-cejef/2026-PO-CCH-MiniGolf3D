@@ -2,6 +2,9 @@ class_name Capteur
 extends Node
 
 signal frappe(puissance: float)
+signal mesure(gyro: Vector3, accel: Vector3, dt: float)
+signal rupture
+signal pause_mesures
 
 const PORT := 4210
 const SILENCE_MAX := 500
@@ -18,6 +21,13 @@ var yaw := 0.0
 var pic := 0.0
 # 0 = le joueur vise, 1 = il arme, 2 = il frappe
 var etat := 0
+
+var brut_disponible := false
+var _session := ""
+var _sequence := -1
+var _instant := -1
+var _adresse := ""
+var _sessions_finies: Array[String] = []
 
 var _yaw_recu := 0.0
 var _vitesse := 0.0
@@ -41,7 +51,14 @@ func _process(delta: float) -> void:
 	var saut := false
 
 	while _socket.get_available_packet_count() > 0:
-		var champs := _socket.get_packet().get_string_from_utf8().split(";")
+		var paquet := _socket.get_packet().get_string_from_utf8()
+		if "\n" in paquet:
+			lire_paquet(paquet, _socket.get_packet_ip())
+			continue
+		var champs := paquet.split(";")
+		if champs.size() == 17:
+			lire_mesure(champs, _socket.get_packet_ip())
+			continue
 		# les champs au-dela du troisieme sont de la telemetrie, le jeu ne lit que
 		# ce dont il a besoin
 		if champs.size() < 3:
@@ -69,6 +86,9 @@ func _process(delta: float) -> void:
 			frappe.emit(pic)
 
 	if not actif():
+		if brut_disponible:
+			brut_disponible = false
+			pause_mesures.emit()
 		return
 	if saut:
 		yaw = _yaw_recu
@@ -85,3 +105,59 @@ func _process(delta: float) -> void:
 	# reviendrait a jouer avec un paquet de retard en permanence
 	var cible := _yaw_recu + vitesse * age
 	yaw += (cible - yaw) * minf(delta * RATTRAPAGE, 1.0)
+
+
+func lire_paquet(paquet: String, adresse: String) -> void:
+	# Les anciennes mesures repetees recuperent les pertes ; la sequence dedoublonne.
+	var lignes := paquet.split("\n", false)
+	if lignes.is_empty():
+		return
+	var derniere := lignes[-1].split(";")
+	if derniere.size() != 17:
+		return
+	# A la connexion, ne pas rejouer un geste fait avant l'arrivee du joueur.
+	if not actif() or not brut_disponible or derniere[16] != _session:
+		lire_mesure(derniere, adresse)
+		return
+	for ligne in lignes:
+		lire_mesure(ligne.split(";"), adresse)
+
+
+func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
+	if champs.size() != 17:
+		return
+	for i in range(8, 14):
+		if not champs[i].is_valid_float() or not is_finite(float(champs[i])):
+			return
+	if not champs[14].is_valid_int() or not champs[15].is_valid_int():
+		return
+	var session := champs[16]
+	var sequence := int(champs[15])
+	var instant := int(champs[14])
+	if instant < 0 or sequence < 0 or session.length() != 16:
+		return
+	if not _adresse.is_empty() and adresse != _adresse and actif():
+		return
+	if session in _sessions_finies:
+		return
+	if session != _session:
+		if not _session.is_empty():
+			_sessions_finies.append(_session)
+			rupture.emit()
+		_session = session
+		_sequence = -1
+		_instant = -1
+	if sequence <= _sequence or instant <= _instant:
+		return
+	var dt := (instant - _instant) / 1000.0 if _instant >= 0 else 0.0
+	var continu := actif() and brut_disponible
+	_adresse = adresse
+	_sequence = sequence
+	_instant = instant
+	_dernier = Time.get_ticks_msec()
+	brut_disponible = true
+	if not continu or dt <= 0.0 or dt > 0.08:
+		pause_mesures.emit()
+		return
+	mesure.emit(Vector3(float(champs[8]), float(champs[9]), float(champs[10])),
+		Vector3(float(champs[11]), float(champs[12]), float(champs[13])), dt)

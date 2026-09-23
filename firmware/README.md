@@ -27,24 +27,40 @@ du WiFi : c'est là que le réseau se règle, pas dans le code.
    calibration.
 3. Lancer le jeu : `.\outils\jouer.ps1`
 
-## Viser, puis frapper
+## Viser, puis frapper sans bouton
 
-Le stick se fixe **contre la main haute, bouton sous le pouce**.
+Le jeu utilise directement les mesures du stick, sans série de coups à calibrer.
+Garder le montage des essais : l'axe Y sert à viser, le recul donne une rotation
+X négative et la frappe une rotation X positive. Un montage inversé nécessite
+une adaptation des axes dans `jeu/tir_auto.gd`.
 
-- **Bouton relâché** : le club vise. Tourner le manche tourne la flèche à l'écran.
-- **Bouton maintenu** : la visée se fige, le coup est armé. On peut swinguer.
-- **Relâcher sans avoir frappé** : le coup s'annule, la visée revient où elle était.
-- **Un clic** (appui bref, club immobile) : recalibration.
+Poser brièvement le club, viser, puis reculer et frapper. La direction se fige
+dès qu'un recul dominant sur X est détecté. Le jeu attend ensuite l'inversion
+et estime le retour près de la position de départ par intégration du gyroscope.
+Les mouvements secondaires sur Y et Z sont comparés sur l'ensemble du geste.
+Ce retour estimé n'est pas une mesure de la verticale ni d'un impact physique.
 
-C'est le joueur qui dit quand il frappe, le club n'a plus à le deviner : marcher
-avec le club en main ou viser vite ne peut plus déclencher un tir. Si le bouton
-lâche le jour de la démo, `python outils/commande.py gachette off` rend la décision
-au club — c'est alors la vitesse de bascule du manche qui tranche.
+La puissance augmente avec la vitesse de rotation observée pendant le retour,
+sans attendre un pic futur : 100 °/s correspond à 20 %, 300 °/s à 90 %, avec
+une limite de 5 à 100 %. Ce sont des réglages initiaux, pas des références
+personnalisées. Les essais réels restent nécessaires pour ajuster le ressenti.
 
-Aucun câble, aucun outil à lancer côté PC pour le club. Si la visée ne répond pas,
-vérifier que l'adresse du PC est toujours celle inscrite dans `club.py` (`ipconfig`) :
-c'est le seul point qui peut bouger, le routeur pouvant attribuer une autre adresse.
-Le plus sûr est de réserver l'adresse du PC dans le DHCP du routeur.
+Le zéro du gyroscope est mesuré une fois après une demi-seconde calme au départ,
+puis conservé pour ne pas absorber les rotations lentes de visée.
+**C** remet ce zéro à reprendre ; aucun menu de calibration ne s'ouvre.
+Après un coup, un verrou de 0,4 s ignore la fin du geste. Une annulation rend
+la visée immédiatement, sans demander de repos. Chaque paquet répète jusqu'aux
+huit dernières mesures pour récupérer une rafale perdue. Un trou restant de plus
+de 80 ms annule uniquement le geste incomplet ; il ne bloque pas la visée.
+Le clavier ne déplace pas la visée pendant un swing.
+
+Les graphes et leur vitesse linéaire en m/s ne participent pas au tir. Un geste
+identique à un swing reste ambigu même sans intention de frapper : les essais
+de visée rapide et de manipulation du club doivent compléter les tests.
+
+Les huit premiers champs et l'ancien mode gâchette restent présents dans le
+firmware pour les anciens outils ; le jeu actuel ignore leurs événements de tir.
+Le bouton du stick sert encore à sa calibration interne, pas à déclencher le coup.
 
 ## Changer de PC : rien à configurer
 
@@ -150,11 +166,13 @@ envoyée sans préciser l'interface part sur la mauvaise et le club ne reçoit r
 
 ## Ce que le club envoie
 
-Un paquet UDP toutes les ~15 ms sur le port **4210**, huit champs séparés par `;` :
+Un paquet UDP toutes les ~15 ms sur le port **4210** contient jusqu'à huit lignes,
+de la plus ancienne à la plus récente, limitées à 1400 octets. Chaque ligne porte
+dix-sept champs séparés par `;` :
 
 ```
-yaw;pic;tir;vise;incl;etat;perp;bat
--12.4;0;3;1.8;2.3;0;9;73
+yaw;pic;tir;vise;incl;etat;perp;bat;gx;gy;gz;ax;ay;az;ms;sequence;session
+-12.4;0;3;1.8;2.3;0;9;73;0.1;0.2;-1.0;0;0;1;1200;80;0123456789abcdef
 ```
 
 | Champ | Sens |
@@ -168,13 +186,13 @@ yaw;pic;tir;vise;incl;etat;perp;bat
 | `perp` | vitesse de la bascule du manche, perpendiculaire à la verticale, en °/s |
 | `bat` | niveau de batterie du club en %, relu deux fois par seconde |
 
-Les trois premiers champs suffisent à jouer ; les quatre autres servent à régler les
-seuils (`outils/mesure_swing.py`) et à rendre la visée fluide côté jeu : `vise` permet
-à `jeu/capteur.gd` d'avancer la visée entre deux paquets au lieu de l'attendre.
+Les champs 9 à 14 sont le gyroscope non corrigé en °/s et l'accéléromètre en g.
+`ms` est le temps écoulé sur le stick, `sequence` augmente à chaque envoi,
+`session` change à chaque démarrage. Godot ignore les doublons, les paquets anciens
+et les anciennes sessions. Il calcule lui-même le biais et le geste signé.
 
-Le numéro de tir est renvoyé en boucle, pas une seule fois : un paquet UDP perdu ne
-fait donc pas rater une frappe. Côté jeu, `jeu/capteur.gd` déclenche un tir quand ce
-numéro change.
+Les anciens paquets à huit champs permettent encore les diagnostics historiques,
+mais ne déclenchent plus de frappe dans le jeu courant.
 
 ## Travailler sans le capteur
 
@@ -184,8 +202,14 @@ Un seul stick pour trois personnes : le simulateur remplace le club.
 python outils/faux_club.py
 ```
 
-Il envoie les mêmes paquets sur `127.0.0.1` — visée qui balaie, un tir toutes les
-3 secondes. Le jeu ne fait pas la différence.
+Ce simulateur historique teste le protocole ancien. Pour le tir automatique :
+
+```
+godot --headless --path . --script res://outils/test_tir_auto.gd
+godot --headless --path . --script res://outils/test_tir_auto_jeu.gd
+```
+
+Ces deux tests utilisent des gestes synthétiques, pas des mesures réelles.
 
 Pour vérifier la réception sans lancer le jeu :
 
@@ -208,13 +232,6 @@ Dans `club.py` :
 | `FRACTION_PIC` | part du pic sous laquelle l'impact est considéré passé |
 | `AXE_PERP` | la frappe se lit sur la bascule du manche, pas sur la visée |
 
-Dans `jeu/jeu.gd` :
-
-| Constante | Rôle |
-|---|---|
-| `PIC_MIN` / `PIC_MAX` | bornes du swing réel, converties en puissance de tir |
-| `SENS_VISEE` | sens de rotation de la visée, à inverser si elle part à l'envers |
-
-`PIC_MIN` et `PIC_MAX` doivent encore être mesurés : une dizaine de putts doux et
-une dizaine de swings francs, en relevant les valeurs de `pic` affichées à l'écran
-du stick.
+Dans `jeu/tir_auto.gd`, les références `petit`, `grand`, `axe`, `seuil` et
+`angle_min` sont apprises pendant la calibration. Les seuils de qualité et de
+durée sont des garde-fous à valider club en main, pas des performances mesurées.

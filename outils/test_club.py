@@ -162,7 +162,7 @@ def jouer(samples, gachette=True):
     except SystemExit:
         pass
 
-    lignes = [l.split(";") for l in envoyes]
+    lignes = [l.splitlines()[-1].split(";") for l in envoyes]
     return {
         "champs": [len(c) for c in lignes],
         "yaw": [float(c[0]) for c in lignes],
@@ -223,7 +223,7 @@ verifier("la visee ne bouge plus des l'appui", gele < 0.01)
 verifier("visee restauree apres le tir",
          abs(r["yaw"][i_tir] - r["yaw"][i_appui - 1]) < 0.01)
 verifier("pas de derive de visee a l'arret", abs(r["yaw"][95]) < 0.01)
-verifier("le paquet porte ses huit champs", set(r["champs"]) == {8})
+verifier("le paquet porte ses dix-sept champs", set(r["champs"]) == {17})
 verifier("la batterie est dans le paquet", set(r["batterie"]) == {73})
 
 # --- le meme swing, gachette relachee -----------------------------------------

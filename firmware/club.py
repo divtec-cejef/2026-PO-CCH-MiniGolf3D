@@ -3,6 +3,7 @@
 # Ecoute en retour les ordres de reglage, pour se passer du cable.
 
 import math
+import os
 import network
 import socket
 import time
@@ -150,12 +151,18 @@ pret = True
 calme = time.ticks_ms()
 depuis = time.ticks_ms()
 n = 0
+sequence = 0
+historique = []
+ecoule = 0
+session = os.urandom(8).hex()
 t = time.ticks_ms()
 
 while True:
     M5.update()
     maintenant = time.ticks_ms()
-    dt = time.ticks_diff(maintenant, t) / 1000.0
+    pas = time.ticks_diff(maintenant, t)
+    ecoule += pas
+    dt = pas / 1000.0
     t = maintenant
     tenu = BtnA.isPressed()
 
@@ -274,9 +281,20 @@ while True:
     if n % PERIODE_BATTERIE == 0:
         batterie = Power.getBatteryLevel()
 
+    ligne = ("%.1f;%.0f;%d;%.1f;%.1f;%d;%.0f;%d;%.3f;%.3f;%.3f;%.4f;%.4f;%.4f;%d;%d;%s"
+                   % (yaw, pic, tir, vise, incl, etat, perp, batterie,
+                      g[0], g[1], g[2], a[0], a[1], a[2], ecoule, sequence, session))
+    historique.append(ligne)
+    # Recuperer une courte rafale perdue sans attendre une retransmission.
+    if len(historique) > 8:
+        historique.pop(0)
+    paquet = "\n".join(historique).encode()
+    while len(paquet) > 1400:
+        historique.pop(0)
+        paquet = "\n".join(historique).encode()
+    sequence += 1
     try:
-        sock.send(("%.1f;%.0f;%d;%.1f;%.1f;%d;%.0f;%d"
-                   % (yaw, pic, tir, vise, incl, etat, perp, batterie)).encode())
+        sock.send(paquet)
     except OSError:
         # un paquet perdu n'est pas grave, le club ne doit pas mourir pour ca
         pass

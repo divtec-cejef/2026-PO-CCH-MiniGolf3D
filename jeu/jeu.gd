@@ -16,10 +16,9 @@ const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
 const AMORTI_SABLE := 3.0
 const AMORTI_NORMAL := 0.6
-# bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
-const PIC_MIN := 500.0
-const PIC_MAX := 900.0
-const SENS_VISEE := -1.0
+const SENS_VISEE := 1.0
+# la camera suit la direction visee : trop lente, elle donne une visee molle
+const SUIVI_CAMERA := 12.0
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -40,13 +39,22 @@ var total := 0
 var trou_fait := false
 var depart := Vector3.ZERO
 var dernier_coup := Vector3.ZERO
+var centre_camera := Vector3.ZERO
 var zones_sable := 0
+var capteur_vu := false
 var capteur := Capteur.new()
+var geste := TirAuto.new()
 
 
 func _ready() -> void:
 	add_child(capteur)
-	capteur.frappe.connect(_sur_frappe)
+	# un enfant est traite apres son parent : sans cette priorite, la visee lue
+	# ici serait toujours celle de l'image precedente
+	capteur.process_priority = -1
+	capteur.mesure.connect(_sur_mesure)
+	capteur.rupture.connect(geste.interrompre)
+	capteur.pause_mesures.connect(geste.suspendre)
+	geste.frappe.connect(_sur_geste)
 	# -1 = Grand Prix ; sinon index de la map choisie seule dans le menu
 	charger(Partie.map_seule if Partie.map_seule >= 0 else 0)
 
@@ -118,6 +126,7 @@ func poser_balle(p: Vector3) -> void:
 	balle.freeze = false
 	balle.linear_damp = AMORTI_NORMAL
 	dernier_coup = pos
+	centre_camera = balle.global_position
 	puissance = 0.0
 	charge = false
 	ancrer_visee()
@@ -127,7 +136,7 @@ func poser_balle(p: Vector3) -> void:
 # a ete posee, et l'angle du jeu suit les ecarts a partir de la
 func ancrer_visee() -> void:
 	angle_ref = angle
-	yaw_ref = capteur.yaw
+	yaw_ref = geste.yaw
 
 
 func direction() -> Vector3:
@@ -139,9 +148,15 @@ func _process(delta: float) -> void:
 		get_tree().change_scene_to_file("res://menu/menu.tscn")
 		return
 
+	# le club se tait pendant sa calibration et en revient avec une visee remise a
+	# zero : sans reancrer, l'angle du jeu sauterait d'un ecart arbitraire
+	var vu := capteur.actif() and capteur.brut_disponible
+	if vu and not capteur_vu:
+		ancrer_visee()
+	capteur_vu = vu
+	hud.statut_club(geste.message if vu else "Club absent ou firmware ancien — clavier disponible")
+
 	viseur.global_position = balle.global_position
-	viseur.rotation.y = angle
-	suivre_camera(delta)
 
 	if balle.global_position.y < -12.0:
 		penalite()
@@ -150,26 +165,27 @@ func _process(delta: float) -> void:
 	var jouable := not trou_fait and balle.arretee()
 	viseur.visible = jouable
 	if not jouable:
+		suivre_camera(delta)
 		return
 
-	if capteur.actif():
-		# le club passe a 1 des que le joueur leve la tete du club : la visee se
-		# fige la, et il peut encore annuler en reposant le club
-		if capteur.etat == 0:
-			var vise := angle_ref + deg_to_rad(capteur.yaw - yaw_ref) * SENS_VISEE
-			# le club envoie regulierement mais le WiFi livre par a-coups de 40 a
-			# 60 ms : on glisse vers la valeur recue au lieu d'y sauter
-			angle = lerp_angle(angle, vise, minf(delta * 20.0, 1.0))
+	if vu and not geste.verrouille():
+		angle = angle_ref + deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE
+	viseur.rotation.y = angle
+	suivre_camera(delta)
+	# Le clavier ne doit pas contourner le verrou pendant un swing ou la remise au repos.
+	if vu and geste.verrouille():
+		hud.maj_jauge(geste.force)
+		return
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
 	# visee qui a derive sans avoir a recalibrer en pleine partie
 	if Input.is_action_pressed("ui_left"):
 		angle += VITESSE_VISEE * delta
-		yaw_ref = capteur.yaw
+		yaw_ref = geste.yaw
 		angle_ref = angle
 	if Input.is_action_pressed("ui_right"):
 		angle -= VITESSE_VISEE * delta
-		yaw_ref = capteur.yaw
+		yaw_ref = geste.yaw
 		angle_ref = angle
 
 	if Input.is_action_pressed("ui_accept"):
@@ -185,6 +201,10 @@ func _process(delta: float) -> void:
 	var ratio := puissance / PUISSANCE_MAX
 	fleche.scale.z = 1.6 + ratio * 2.4
 	fleche.position.z = -(0.35 + fleche.scale.z * 0.5)
+
+	# la jauge suit la puissance estimee avec la vitesse de rotation
+	if vu and not charge:
+		ratio = geste.force
 	hud.maj_jauge(ratio)
 
 
@@ -196,21 +216,12 @@ func tirer() -> void:
 	maj_hud()
 
 
-func _sur_frappe(pic_swing: float) -> void:
-	if trou_fait or not balle.arretee():
-		return
-	var borne := clampf(pic_swing, PIC_MIN, PIC_MAX)
-	var ratio := (borne - PIC_MIN) / (PIC_MAX - PIC_MIN)
-	puissance = PUISSANCE_MIN + ratio * (PUISSANCE_MAX - PUISSANCE_MIN)
-	tirer()
-	puissance = 0.0
-
-
 func suivre_camera(delta: float) -> void:
 	var cible := balle.global_position
-	var voulue := cible - direction() * 3.8 + Vector3.UP * 3.0
-	camera.global_position = camera.global_position.lerp(voulue, min(delta * 8.0, 1.0))
-	camera.look_at(cible + Vector3.UP * 0.35, Vector3.UP)
+	# Lisser le suivi de la balle, pas la rotation demandee par le joueur.
+	centre_camera = centre_camera.lerp(cible, min(delta * SUIVI_CAMERA, 1.0))
+	camera.global_position = centre_camera - direction() * 3.8 + Vector3.UP * 3.0
+	camera.look_at(centre_camera + Vector3.UP * 0.35, Vector3.UP)
 
 
 func penalite() -> void:
@@ -278,3 +289,26 @@ func _enregistrer_score(cle: String, valeur: int) -> void:
 	add_child(boite)
 	var nom: String = await boite.valide
 	Scores.ajouter(cle, nom, valeur)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
+		if capteur.actif() and capteur.brut_disponible and balle.arretee() and not trou_fait:
+			geste.commencer()
+			charge = false
+			puissance = 0.0
+			ancrer_visee()
+
+
+func _sur_mesure(gyro: Vector3, accel: Vector3, dt: float) -> void:
+	geste.mesurer(gyro, accel, dt, not trou_fait and balle.arretee())
+
+
+func _sur_geste(ratio: float, yaw_verrouille: float) -> void:
+	if trou_fait or not balle.arretee():
+		return
+	# On utilise explicitement la direction verrouillee, meme entre deux images.
+	angle = angle_ref + deg_to_rad(yaw_verrouille - yaw_ref) * SENS_VISEE
+	puissance = lerpf(PUISSANCE_MIN, PUISSANCE_MAX, ratio)
+	tirer()
+	puissance = 0.0

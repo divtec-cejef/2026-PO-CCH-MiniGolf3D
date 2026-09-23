@@ -2,3 +2,12 @@
 .godot/
 /android/
 outils/mesure.txt
+outils/mesure.csv
+outils/graphes/
+outils/graphes_mesures/
+outils/mesure.source
+
+# Sous-produits locaux, jamais versionnes
+outils/mesure.*.translation
+outils/mesure.csv.import
+__pycache__/

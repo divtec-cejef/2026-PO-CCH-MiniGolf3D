@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stick — graphes en direct</title><link rel="icon" href="data:,">
+<style>
+body{font:16px Arial,sans-serif;color:#202124;background:#f5f5f5;margin:0}main{max-width:1250px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}h1{font-size:26px;margin:0 0 8px}p{margin:8px 0;color:#555}button{font:inherit;padding:10px 16px;border:1px solid #aaa;background:white;border-radius:4px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}nav{display:flex;gap:8px;flex-wrap:wrap}section{margin-top:20px;background:white;padding:18px;border:1px solid #ddd}h2{font-size:19px;margin:0 0 6px}.legend{display:flex;gap:22px;margin:10px 0}.x{color:#2474b5}.y{color:#c76015}.z{color:#278549}canvas{width:100%;height:270px;display:block}#status{font-weight:bold;color:#333}footer{font-size:14px;margin-top:14px;line-height:1.6}#pause[aria-pressed=true]{background:#fff3cb}@media(max-width:650px){main{padding:12px}canvas{height:235px}button{padding:8px}}
+</style>
+<main><header><div><h1>Stick — graphes en direct</h1><p id="status" role="status">Connexion…</p></div><nav><button id="pause" aria-pressed="false">Pause</button><button id="export">Exporter en CSV</button><button id="start">Démarrer</button><button id="stop">Arrêter le suivi</button></nav></header>
+<p id="exportStatus" role="status"></p><p id="info">Les 10 dernières secondes • X bleu, Y orange, Z vert</p>
+<section><h2>Accélération · g</h2><p>Les courbes montrent l’accélération du stick sur les trois axes, avec un léger lissage (25 ms).</p><div class="legend"><span class="x">━ X</span><span class="y">━ Y</span><span class="z">━ Z</span></div><canvas id="acc" aria-label="Accélération estimée sans gravité X Y Z en fonction du temps"></canvas></section>
+<section><h2>Vitesse de rotation · °/s</h2><p>Zéro corrigé à la calibration et léger lissage (25 ms). Plus la courbe s’éloigne de zéro, plus le stick tourne vite.</p><div class="legend"><span class="x">━ X</span><span class="y">━ Y</span><span class="z">━ Z</span></div><canvas id="gyro" aria-label="Vitesse de rotation X Y Z en fonction du temps"></canvas></section>
+<section><h2>Vitesse estimée · m/s</h2><p>Vitesse remise à zéro automatiquement après une période calme. Axes fixes définis au démarrage. Une translation lente et régulière peut être confondue avec un arrêt ; estimation pour des gestes courts.</p><button id="zero">Remettre la vitesse à zéro</button><p>Recalibration manuelle si nécessaire : reste immobile une seconde. Ce bouton efface les courbes ; les corrections automatiques les conservent.</p><div class="legend"><span class="x">━ X</span><span class="y">━ Y</span><span class="z">━ Z</span></div><canvas id="speed" aria-label="Vitesse estimée X Y Z en mètres par seconde"></canvas></section>
+<footer>Au démarrage, garde le stick immobile une seconde, dans n’importe quelle orientation. Ensuite, bouge librement.<br>Pause fige seulement les graphes ; le stick continue d’envoyer les mesures. Reprendre revient au direct.<br>Arrêter le suivi libère le stick et relance son programme habituel. Fermer cet onglet ne coupe pas le suivi.</footer></main>
+<script>
+let paused=false,rows=[],total=0;
+const colors=['#2474b5','#c76015','#278549'];
+function draw(id,offset,minRange){
+ const canvas=document.getElementById(id),box=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;
+ canvas.width=Math.round(box.width*dpr);canvas.height=Math.round(box.height*dpr);
+ const c=canvas.getContext('2d');c.scale(dpr,dpr);const w=box.width,h=box.height,left=65,right=15,top=12,bottom=38,pw=w-left-right,ph=h-top-bottom;
+ const end=rows.length?rows.at(-1)[0]:10,start=Math.max(0,end-10),last=Math.max(10,end),data=rows.filter(r=>r[0]>=start);
+ let limit=minRange;for(const r of data)for(let j=0;j<3;j++)limit=Math.max(limit,Math.abs(r[offset+j])*1.08);
+ const step=10**Math.floor(Math.log10(limit));limit=Math.ceil(limit/step)*step;
+ const px=t=>left+(t-(last-10))/10*pw,py=v=>top+(limit-v)/(2*limit)*ph;
+ c.font='12px Arial';c.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=top+i*ph/4,v=limit-i*limit/2;c.strokeStyle=i===2?'#a3a3a3':'#e4e4e4';c.beginPath();c.moveTo(left,y);c.lineTo(w-right,y);c.stroke();c.fillStyle='#555';c.textAlign='right';c.fillText(v.toFixed(limit<.1?3:limit<10?2:0),left-9,y+4);}
+ for(let i=0;i<=5;i++){const x=left+i*pw/5;c.strokeStyle='#e4e4e4';c.beginPath();c.moveTo(x,top);c.lineTo(x,h-bottom);c.stroke();c.textAlign='center';c.fillStyle='#555';c.fillText((last-10+i*2).toFixed(1),x,h-bottom+18);}
+ c.fillText('Temps écoulé (s)',left+pw/2,h-3);
+ c.save();c.beginPath();c.rect(left,top,pw,ph);c.clip();
+ for(let j=0;j<3;j++){c.strokeStyle=colors[j];c.lineWidth=1.5;c.beginPath();let previous=null;for(const r of data){const x=px(r[0]),y=py(r[offset+j]);if(previous===null||r[0]-previous>.1)c.moveTo(x,y);else c.lineTo(x,y);previous=r[0];}c.stroke();}c.restore();
+}
+function render(){draw('acc',1,.05);draw('gyro',4,5);draw('speed',7,.05);}
+document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'Reprendre':'Pause';document.getElementById('pause').setAttribute('aria-pressed',paused);document.getElementById('info').textContent=paused?'Affichage en pause — mesures toujours reçues':'Les 10 dernières secondes • X bleu, Y orange, Z vert';};
+for(const action of ['start','stop','zero'])document.getElementById(action).onclick=async()=>{const b=document.getElementById(action);b.disabled=true;try{const r=await fetch('/'+action,{method:'POST'});if(!r.ok)throw Error('Commande refusée — démarre le suivi avant la remise à zéro');if(action==='zero'){rows=[];paused=false;document.getElementById('pause').textContent='Pause';document.getElementById('pause').setAttribute('aria-pressed',false);document.getElementById('info').textContent='Les 10 dernières secondes • X bleu, Y orange, Z vert';render();}}catch(e){document.getElementById('status').textContent=e.message;}finally{b.disabled=false;}};
+async function poll(){try{const r=await fetch('/data');if(!r.ok)throw Error('Serveur indisponible');const data=await r.json();document.getElementById('status').textContent=data.etat+' · '+data.total+' mesures';if(!paused){rows=data.rows;total=data.total;render();}}catch(e){document.getElementById('status').textContent='Serveur arrêté — relance le raccourci';}setTimeout(poll,120);}
+const entetes=['t_s','acc_x_g','acc_y_g','acc_z_g','gyro_x_dps','gyro_y_dps','gyro_z_dps','vit_x_ms','vit_y_ms','vit_z_ms','acc_x_avant_lissage_g','acc_y_avant_lissage_g','acc_z_avant_lissage_g','gyro_x_brut_dps','gyro_y_brut_dps','gyro_z_brut_dps'];
+document.getElementById('export').onclick=()=>{
+ const message=document.getElementById('exportStatus');
+ const end=rows.at(-1)?.[0],capture=rows.filter(r=>r[0]>=end-10);
+ if(capture.length<2){message.textContent='Attends quelques mesures avant d’exporter.';return;}
+ const lignes=[entetes.join(';')].concat(capture.map(r=>r.map(v=>v.toFixed(6)).join(';')));
+ const blob=new Blob([lignes.join('\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='graphes-stick-'+new Date().toISOString().replace(/[:.]/g,'-')+'.csv';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+ message.textContent='Fichier CSV téléchargé : '+capture.length+' mesures.';
+};
+window.addEventListener('resize',render);render();poll();
+</script></html>
+
+
