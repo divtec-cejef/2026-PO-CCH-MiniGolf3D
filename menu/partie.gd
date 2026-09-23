@@ -6,3 +6,6 @@ extends RefCounted
 ## -1 = Grand Prix (les 5 maps à la suite),
 ## sinon index (0 à 4) de la map jouée seule.
 static var map_seule := -1
+
+## Dernier nom saisi dans le tableau des scores (pré-rempli ensuite).
+static var dernier_nom := ""
