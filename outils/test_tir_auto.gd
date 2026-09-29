@@ -26,45 +26,45 @@ func creer():
 
 func swing(d, vitesse: float, fuite := 0.0) -> void:
 	for i in range(20):
-		d.mesurer(Vector3(-60, fuite, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(60, -fuite, 0), Vector3(0, 0, 1), 0.01, true)
 	for i in range(30):
-		d.mesurer(Vector3(vitesse, fuite, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(-vitesse, -fuite, 0), Vector3(0, 0, 1), 0.01, true)
 
 
 func _initialize() -> void:
 	var lent = creer()
 	var fixe := true
 	for vitesse in [4.0, 6.0, 8.0, 10.0]:
-		lent.mesurer(Vector3(-vitesse, 3, 0), Vector3(0, 0, 1), 0.015, true)
+		lent.mesurer(Vector3(vitesse, -3, 0), Vector3(0, 0, 1), 0.015, true)
 		fixe = fixe and is_zero_approx(lent.yaw)
 	verifier("petit recul sous le seuil ne deplace pas la visee", fixe and tirs.is_empty() and lent.etat == DETECTEUR.VISE)
-	lent.mesurer(Vector3(-4, 40, 0), Vector3(0, 0, 1), 0.01, true)
+	lent.mesurer(Vector3(4, -40, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("ecart lateral bref ne libere pas la visee", is_zero_approx(lent.yaw))
 	for i in range(4):
-		lent.mesurer(Vector3(-4, 40, 0), Vector3(0, 0, 1), 0.01, true)
+		lent.mesurer(Vector3(4, -40, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("visee dominante confirmee libere le gel", lent.yaw > 0 and not lent.verrouille())
 	var parasite = creer()
-	for g in [Vector3(-26, -15, 0), Vector3(-32, -3, 0), Vector3(-39, -19, 0), Vector3(-48, -69, 0), Vector3(-51, -79, 0), Vector3(-64, -64, 0), Vector3(-70, -38, 0)]:
+	for g in [Vector3(26, 15, 0), Vector3(32, 3, 0), Vector3(39, 19, 0), Vector3(48, 69, 0), Vector3(51, 79, 0), Vector3(64, 64, 0), Vector3(70, 38, 0)]:
 		parasite.mesurer(g, Vector3(0, 0, 1), 0.015, true)
 	verifier("rotation parasite du relevé ne deplace pas la visee", is_zero_approx(parasite.yaw))
 	var tolerant = creer()
 	for i in range(5):
-		tolerant.mesurer(Vector3(-60, 0, 0), Vector3(0, 0, 1), 0.01, true)
+		tolerant.mesurer(Vector3(60, 0, 0), Vector3(0, 0, 1), 0.01, true)
 	for i in range(15):
-		tolerant.mesurer(Vector3(-60, 90, 0), Vector3(0, 0, 1), 0.01, true)
+		tolerant.mesurer(Vector3(60, -90, 0), Vector3(0, 0, 1), 0.01, true)
 	for i in range(20):
-		tolerant.mesurer(Vector3(100, 110, 0), Vector3(0, 0, 1), 0.01, true)
+		tolerant.mesurer(Vector3(-100, -110, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("coup imparfait tolere sans devier la direction", tirs.size() == 1 and is_zero_approx(tirs[0].y))
 	tirs.clear()
 	var debut = creer()
 	var immobile := true
 	for i in range(20):
-		debut.mesurer(Vector3(-60, 10, 0), Vector3(0, 0, 1), 0.01, true)
+		debut.mesurer(Vector3(60, -10, 0), Vector3(0, 0, 1), 0.01, true)
 		immobile = immobile and is_zero_approx(debut.yaw) and debut.verrouille()
 	verifier("visee figee des le premier echantillon du recul", immobile)
 	var d = creer()
 	for i in range(100):
-		d.mesurer(Vector3(0, 40, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(0, -40, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("visee seule sans tir", tirs.is_empty() and is_equal_approx(d.yaw, 40.0))
 	var avant: float = d.yaw
 	swing(d, 100, 10)
@@ -77,21 +77,21 @@ func _initialize() -> void:
 	tirs.clear()
 	d = creer()
 	for i in range(20):
-		d.mesurer(Vector3(-60, 0, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(60, 0, 0), Vector3(0, 0, 1), 0.01, true)
 	repos(d, 3)
 	verifier("recul seul annule", tirs.is_empty() and d.etat == DETECTEUR.VISE)
 	d = creer()
 	for i in range(20):
-		d.mesurer(Vector3(-60, 0, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(60, 0, 0), Vector3(0, 0, 1), 0.01, true)
 	for i in range(100):
-		d.mesurer(Vector3(0, 200, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(0, -200, 0), Vector3(0, 0, 1), 0.01, true)
 	for i in range(30):
-		d.mesurer(Vector3(300, 0, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(-300, 0, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("geste hors axe et rebond ignores", tirs.is_empty())
 	d = creer()
 	for i in range(20):
-		d.mesurer(Vector3(-60, 0, 0), Vector3(0, 0, 1), 0.01, true)
-	d.mesurer(Vector3(300, 0, 0), Vector3(0, 0, 1), 0.2, true)
+		d.mesurer(Vector3(60, 0, 0), Vector3(0, 0, 1), 0.01, true)
+	d.mesurer(Vector3(-300, 0, 0), Vector3(0, 0, 1), 0.2, true)
 	verifier("trou annule le geste sans procedure a refaire", d.etat == DETECTEUR.VISE and tirs.is_empty())
 	d = creer()
 	d.mesurer(Vector3.ZERO, Vector3(0, 0, 1), 0.01, false)
@@ -101,16 +101,16 @@ func _initialize() -> void:
 
 	d = creer()
 	for i in range(100):
-		d.mesurer(Vector3(0, 1, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(0, -1, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("visee lente sans zone morte ni recalibration", absf(d.yaw - 1.0) < 0.001 and d.biais.length() < 0.001)
 	d.suspendre()
 	var reprise: float = d.yaw
 	for i in range(20):
-		d.mesurer(Vector3(0, 40, 0), Vector3(0, 0, 1), 0.01, true)
+		d.mesurer(Vector3(0, -40, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("visee immediate apres perte reseau", d.yaw > reprise + 7.9)
 	d = creer()
-	d.mesurer(Vector3(-100, 0, 0), Vector3(0, 0, 1), 0.01, true)
-	d.mesurer(Vector3(0, 40, 0), Vector3(0, 0, 1), 0.01, true)
+	d.mesurer(Vector3(100, 0, 0), Vector3(0, 0, 1), 0.01, true)
+	d.mesurer(Vector3(0, -40, 0), Vector3(0, 0, 1), 0.01, true)
 	verifier("pointe isolee ne bloque pas la visee", not d.verrouille() and d.yaw > 0)
 	var automatique = DETECTEUR.new()
 	for i in range(100):

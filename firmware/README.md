@@ -30,8 +30,8 @@ du WiFi : c'est là que le réseau se règle, pas dans le code.
 ## Viser, puis frapper sans bouton
 
 Le jeu utilise directement les mesures du stick, sans série de coups à calibrer.
-Garder le montage des essais : l'axe Y sert à viser, le recul donne une rotation
-X négative et la frappe une rotation X positive. Un montage inversé nécessite
+Garder le montage des essais : l'axe Y sert à viser (gauche = Y négatif), le recul donne une rotation
+X positive et la frappe une rotation X négative. Un montage inversé nécessite
 une adaptation des axes dans `jeu/tir_auto.gd`.
 
 Poser brièvement le club, viser, puis reculer et frapper. La direction se fige

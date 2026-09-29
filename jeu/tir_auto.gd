@@ -83,8 +83,8 @@ func mesurer(g: Vector3, a: Vector3, dt: float, jouable: bool) -> void:
 		message = "Rotation hors plage — repose le club"
 		return
 	var w := g - biais
-	var v := -w.x
-	var tourne := w.y
+	var v := w.x
+	var tourne := -w.y
 	var calme := w.length() < zone
 	_repos = _repos + dt if calme else 0.0
 	if not _zero and etat == VISE:
