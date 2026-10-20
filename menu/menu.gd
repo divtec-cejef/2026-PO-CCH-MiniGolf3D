@@ -1,14 +1,28 @@
-extends Control
-## Menu principal : Jouer (Grand Prix ou un parcours seul) / Quitter.
+extends Node3D
+## Menu principal sur fond 3D animé : l'île finale (map 5) tourne
+## lentement derrière les panneaux « verre fumé ».
 
-@onready var panneau_principal: VBoxContainer = $Centre/Panneaux/PanneauPrincipal
-@onready var panneau_jouer: VBoxContainer = $Centre/Panneaux/PanneauJouer
-@onready var titre: Label = $Titre
-@onready var panneau_scores: VBoxContainer = $Centre/Panneaux/PanneauScores
-@onready var liste_scores: Label = $Centre/Panneaux/PanneauScores/ListeScores
+const CENTRE_ILE := Vector3(0, 0, -11)
+const RAYON_CAMERA := 17.0
+const HAUTEUR_CAMERA := 8.0
+
+var _angle := 0.0
+var _filtres := {}
+
+@onready var camera: Camera3D = $CameraMenu
+@onready var titre: Label = $UI/Titre
+@onready var panneau_principal: VBoxContainer = $UI/Centre/Carte/Panneaux/PanneauPrincipal
+@onready var panneau_jouer: VBoxContainer = $UI/Centre/Carte/Panneaux/PanneauJouer
+@onready var panneau_scores: VBoxContainer = $UI/Centre/Carte/Panneaux/PanneauScores
+@onready var liste_scores: RichTextLabel = $UI/Centre/Carte/Panneaux/PanneauScores/ListeScores
 
 
 func _ready() -> void:
+    # la map de fond amène sa caméra d'aperçu : on garde la nôtre
+    var cam_map := $MapFond.get_node_or_null("CameraApercu")
+    if cam_map != null:
+        cam_map.queue_free()
+    camera.current = true
     panneau_principal.get_node("BoutonJouer").pressed.connect(_sur_jouer)
     panneau_principal.get_node("BoutonScores").pressed.connect(_sur_scores)
     panneau_principal.get_node("BoutonQuitter").pressed.connect(_sur_quitter)
@@ -18,11 +32,20 @@ func _ready() -> void:
             .pressed.connect(_lancer.bind(i))
     panneau_jouer.get_node("BoutonRetour").pressed.connect(_sur_retour)
     var filtres = panneau_scores.get_node("Filtres")
-    filtres.get_node("FiltreGP").pressed.connect(_montrer.bind("grand_prix"))
+    _filtres["grand_prix"] = filtres.get_node("FiltreGP")
     for i in range(5):
-        filtres.get_node("Filtre%d" % (i + 1)).pressed.connect(_montrer.bind("map_%d" % (i + 1)))
+        _filtres["map_%d" % (i + 1)] = filtres.get_node("Filtre%d" % (i + 1))
+    for cle in _filtres:
+        _filtres[cle].pressed.connect(_montrer.bind(cle))
     panneau_scores.get_node("BoutonRetourScores").pressed.connect(_sur_retour)
     panneau_principal.get_node("BoutonJouer").grab_focus()
+
+
+func _process(delta: float) -> void:
+    _angle += delta * 0.1
+    camera.global_position = CENTRE_ILE \
+        + Vector3(sin(_angle) * RAYON_CAMERA, HAUTEUR_CAMERA, cos(_angle) * RAYON_CAMERA)
+    camera.look_at(CENTRE_ILE + Vector3(0, 0.5, 0))
 
 
 func _sur_jouer() -> void:
@@ -30,14 +53,6 @@ func _sur_jouer() -> void:
     panneau_principal.visible = false
     panneau_jouer.visible = true
     panneau_jouer.get_node("BoutonGrandPrix").grab_focus()
-
-
-func _sur_retour() -> void:
-    titre.visible = true
-    panneau_jouer.visible = false
-    panneau_scores.visible = false
-    panneau_principal.visible = true
-    panneau_principal.get_node("BoutonJouer").grab_focus()
 
 
 func _sur_scores() -> void:
@@ -48,19 +63,12 @@ func _sur_scores() -> void:
     panneau_scores.get_node("BoutonRetourScores").grab_focus()
 
 
-func _montrer(cle: String) -> void:
-    var noms := {"grand_prix": "Grand Prix"}
-    for i in range(5):
-        noms["map_%d" % (i + 1)] = "Parcours %d" % (i + 1)
-    var lignes := ["— %s —" % noms[cle], ""]
-    var liste := Scores.charger(cle)
-    if liste.is_empty():
-        lignes.append("Aucun score pour l'instant.")
-        lignes.append("À toi de jouer !")
-    else:
-        for i in range(liste.size()):
-            lignes.append("%2d.  %-12s %3d coups" % [i + 1, liste[i][0], liste[i][1]])
-    liste_scores.text = "\n".join(lignes)
+func _sur_retour() -> void:
+    titre.visible = true
+    panneau_jouer.visible = false
+    panneau_scores.visible = false
+    panneau_principal.visible = true
+    panneau_principal.get_node("BoutonJouer").grab_focus()
 
 
 func _sur_quitter() -> void:
@@ -70,6 +78,24 @@ func _sur_quitter() -> void:
 func _lancer(map: int) -> void:
     Partie.map_seule = map
     get_tree().change_scene_to_file("res://jeu/jeu.tscn")
+
+
+func _montrer(cle: String) -> void:
+    for autre in _filtres:
+        _filtres[autre].modulate = Color(1, 0.88, 0.5) if autre == cle else Color(1, 1, 1)
+    var noms := {"grand_prix": "Grand Prix"}
+    for i in range(5):
+        noms["map_%d" % (i + 1)] = "Parcours %d" % (i + 1)
+    var texte := "[center][color=#ffe9a8]%s[/color][/center]\n\n" % noms[cle]
+    var liste := Scores.charger(cle)
+    if liste.is_empty():
+        texte += "[center][color=#d8e6da]Aucun score pour l'instant.\nÀ toi de jouer ![/color][/center]"
+    else:
+        var couleurs := ["#ffd75e", "#ccd6dd", "#e2a06a"]
+        for i in range(liste.size()):
+            var c: String = couleurs[i] if i < 3 else "#f2f5f2"
+            texte += "[code][color=%s]%2d.  %-12s %3d coups[/color][/code]\n" % [c, i + 1, liste[i][0], liste[i][1]]
+    liste_scores.text = texte
 
 
 func _unhandled_input(evenement: InputEvent) -> void:
