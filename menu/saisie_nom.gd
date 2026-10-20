@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Petite boîte "Top 10 ! Ton nom :" affichée en fin de partie.
+## Petite boîte "Top 5 ! Ton nom :" affichée en fin de partie.
 
 signal valide(nom: String)
 

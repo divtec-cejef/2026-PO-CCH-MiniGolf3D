@@ -16,7 +16,7 @@ const PUISSANCE_MIN := 0.6
 const VITESSE_VISEE := 1.6
 const AMORTI_SABLE := 3.0
 const AMORTI_NORMAL := 0.6
-# bornes du pic de swing, a regler avec le club en main (etape 5 du PLAN_M5)
+# bornes du pic de swing
 const PIC_MIN := 500.0
 const PIC_MAX := 900.0
 const SENS_VISEE := -1.0
