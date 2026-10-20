@@ -1,0 +1,58 @@
+name: Beta
+
+# chaque merge sur main publie un .exe telechargeable dans les Releases ; une PR
+# verifie seulement que l'export passe
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  GODOT: 4.7.1-stable
+
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1,2 Go de templates : on ne les retelecharge pas a chaque merge
+      - uses: actions/cache@v4
+        id: cache
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT }}
+
+      - name: Godot et templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          url=https://github.com/godotengine/godot-builds/releases/download/$GODOT
+          mkdir -p ~/godot ~/.local/share/godot/export_templates
+          curl -sSL -o godot.zip $url/Godot_v${GODOT}_linux.x86_64.zip
+          unzip -q godot.zip -d ~/godot
+          curl -sSL -o templates.tpz $url/Godot_v${GODOT}_export_templates.tpz
+          unzip -q templates.tpz
+          mv templates ~/.local/share/godot/export_templates/${GODOT/-/.}
+
+      - name: Export
+        run: |
+          godot=~/godot/Godot_v${GODOT}_linux.x86_64
+          mkdir -p build
+          $godot --headless --import
+          $godot --headless --export-release "Windows Desktop" build/MiniGolf3D.exe
+          test -s build/MiniGolf3D.exe
+
+      - name: Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create beta-${{ github.run_number }} build/MiniGolf3D.exe \
+            --title "Beta ${{ github.run_number }}" --target ${{ github.sha }} \
+            --generate-notes --latest
