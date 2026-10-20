@@ -7,6 +7,11 @@ signal rupture
 signal pause_mesures
 
 const PORT := 4210
+const PORT_CLUB := 4211
+# le club ne guette ses ordres que cinq fois par seconde et un paquet peut se
+# perdre : on se rannonce tant qu'il reste muet, ce qui couvre aussi un club
+# allume apres le jeu
+const RAPPEL := 2.0
 const SILENCE_MAX := 500
 # le club mesure plus vite que le jeu n'affiche, mais le WiFi livre par a-coups :
 # attendre le paquet suivant coute une image entiere de retard. On avance donc la
@@ -41,6 +46,7 @@ var _vitesse := 0.0
 var _tir := -1
 var _dernier := -SILENCE_MAX
 var _socket := PacketPeerUDP.new()
+var _rappel := 0.0
 
 
 func _ready() -> void:
@@ -53,6 +59,11 @@ func actif() -> bool:
 
 
 func _process(delta: float) -> void:
+	_rappel -= delta
+	if _rappel <= 0.0 and not actif():
+		_rappel = RAPPEL
+		annoncer()
+
 	# vrai quand la visee a saute pour une raison connue du club : la suivre en
 	# douceur la ferait glisser a l'ecran au lieu de se replacer
 	var saut := false
@@ -112,6 +123,22 @@ func _process(delta: float) -> void:
 	# reviendrait a jouer avec un paquet de retard en permanence
 	var cible := _yaw_recu + vitesse * age
 	yaw += (cible - yaw) * minf(delta * RATTRAPAGE, 1.0)
+
+
+# Le club envoie ses mesures a la derniere machine qui lui a parle. On lui dit
+# "pc" sur chaque reseau du PC : il peut y en avoir plusieurs (WiFi, Ethernet,
+# adaptateurs VMware) et seul celui du club l'atteindra.
+func annoncer() -> void:
+	for ip in IP.get_local_addresses():
+		if ip.count(".") != 3 or ip.begins_with("127.") or ip.begins_with("169.254."):
+			continue
+		var udp := PacketPeerUDP.new()
+		if udp.bind(0, ip) != OK:
+			continue
+		udp.set_broadcast_enabled(true)
+		udp.set_dest_address(ip.substr(0, ip.rfind(".")) + ".255", PORT_CLUB)
+		udp.put_packet("pc".to_utf8_buffer())
+		udp.close()
 
 
 func lire_paquet(paquet: String, adresse: String) -> void:
