@@ -17,6 +17,11 @@ var zone := 3.0
 var petit := 100.0
 var grand := 300.0
 var angle_min := 3.0
+var gaucher := false
+# Rotation autour de Z (l'axe de l'ecran) qui ramene ce stick au montage de
+# reference, gravite sur -Y a l'adresse : 0 pour lui, PI retourne, -PI/2 pour un
+# stick tourne d'un quart avec la gravite sur +X (releves du 29.09)
+var tour := 0.0
 var _zero := false
 var _candidat := 0.0
 var _yaw_debut := 0.0
@@ -47,6 +52,15 @@ func commencer() -> void:
 
 func interrompre() -> void:
 	commencer()
+
+
+func choisir_main(gauche: bool) -> void:
+	gaucher = gauche
+	annuler()
+	# Le clic ne doit pas transformer la fin d'un geste en nouveau recul.
+	etat = ATTENTE
+	_delai = 0.4
+	_fin = true
 
 
 func suspendre() -> void:
@@ -82,8 +96,16 @@ func mesurer(g: Vector3, a: Vector3, dt: float, jouable: bool) -> void:
 		interrompre()
 		message = "Rotation hors plage — repose le club"
 		return
+	# Sur le manche, la gravite tombe dans le plan de l'ecran. Un stick monte tourne
+	# la lit sur un autre axe, et son gyro tourne de la meme facon : chaque stick est
+	# ramene au montage de reference des qu'il est tenu immobile, sans reglage.
+	var plan := Vector2(a.x, a.y)
+	if etat == VISE and plan.length() > 0.7 and g.length() < 5.0 and absf(a.length() - 1.0) < 0.1:
+		tour = snappedf(plan.angle_to(Vector2(0, -1)), PI / 2)
 	var w := g - biais
-	var v := w.x
+	var xy := Vector2(w.x, w.y).rotated(tour)
+	w = Vector3(xy.x, xy.y, w.z)
+	var v := -w.x if gaucher else w.x
 	var tourne := -w.y
 	var calme := w.length() < zone
 	_repos = _repos + dt if calme else 0.0

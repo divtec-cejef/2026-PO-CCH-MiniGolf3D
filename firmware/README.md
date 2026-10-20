@@ -30,9 +30,14 @@ du WiFi : c'est là que le réseau se règle, pas dans le code.
 ## Viser, puis frapper sans bouton
 
 Le jeu utilise directement les mesures du stick, sans série de coups à calibrer.
-Garder le montage des essais : l'axe Y sert à viser (gauche = Y négatif), le recul donne une rotation
-X positive et la frappe une rotation X négative. Un montage inversé nécessite
-une adaptation des axes dans `jeu/tir_auto.gd`.
+Le dos du stick se fixe contre le manche : à l'adresse, la gravité tombe dans le
+plan de l'écran. Dans le montage de référence (gravité sur -Y), le recul donne une
+rotation X positive et viser à gauche une rotation Y négative. Un stick tourné d'un
+quart ou d'un demi-tour sur le manche (gravité sur X ou sur +Y) est reconnu dès que
+le club est tenu immobile, et `jeu/tir_auto.gd` le ramène à ce repère.
+
+Plusieurs sticks peuvent rester allumés : le jeu suit celui qui est monté debout sur
+le club, et passe à un autre dès que le premier est posé à plat depuis 0,5 s.
 
 Poser brièvement le club, viser, puis reculer et frapper. La direction se fige
 dès qu'un recul dominant sur X est détecté. Le jeu attend ensuite l'inversion

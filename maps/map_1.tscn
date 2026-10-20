@@ -64,6 +64,13 @@ background_mode = 2
 sky = SubResource("Sky_1")
 tonemap_mode = 2
 
+[sub_resource type="Curve3D" id="Curve3D_chemin"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 0, 0, 0, 0, -19.5),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
 [node name="Map1" type="Node3D" unique_id=1241924535]
 
 [node name="Terrain" type="CSGCombiner3D" parent="." unique_id=577195801]
@@ -424,6 +431,9 @@ shadow_enabled = true
 
 [node name="Depart" type="Marker3D" parent="." unique_id=669369071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -2)
+
+[node name="Chemin" type="Path3D" parent="."]
+curve = SubResource("Curve3D_chemin")
 
 [node name="CameraApercu" type="Camera3D" parent="." unique_id=1457089340]
 transform = Transform3D(1, 0, 0, 0, 0.8682, 0.4961, 0, -0.4961, 0.8682, 0, 8, 5)
