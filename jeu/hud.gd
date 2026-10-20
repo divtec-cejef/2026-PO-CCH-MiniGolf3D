@@ -1,6 +1,10 @@
 class_name Hud
 extends CanvasLayer
 
+signal changer_main
+
+var main: Button
+
 # la jauge est coupee en trois : faible, moyen, fort. Les memes bornes decoupent
 # les trois zones colorees posees derriere elle dans hud.tscn.
 const MOYEN := 1.0 / 3.0
@@ -13,6 +17,26 @@ const ROUGE := Color(0.9, 0.28, 0.22)
 @onready var jauge: ProgressBar = $Jauge
 @onready var remplissage: StyleBoxFlat = jauge.get_theme_stylebox("fill")
 @onready var message: Label = $Message
+
+
+func _ready() -> void:
+	main = preload("res://menu/choix_main.gd").bouton("", Vector2(210, 44), 18)
+	main.name = "Main"
+	main.focus_mode = Control.FOCUS_NONE
+	add_child(main)
+	main.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	main.offset_left = -228
+	main.offset_right = -18
+	main.offset_top = 14
+	main.offset_bottom = 58
+	main.pressed.connect(func(): changer_main.emit())
+	maj_main(Partie.gaucher, true)
+
+
+func maj_main(gauche: bool, disponible: bool) -> void:
+	main.text = ("Droitier" if gauche else "Gaucher") + " · changer"
+	main.disabled = not disponible
+	main.tooltip_text = "Changer de côté" if disponible else "Attends la fin du geste et l'arrêt de la balle"
 
 
 func maj(trou: int, nb_trous: int, coups: int, total: int) -> void:

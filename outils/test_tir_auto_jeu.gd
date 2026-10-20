@@ -21,7 +21,7 @@ func tester() -> void:
 		await physics_frame
 	var d = jeu.geste
 	for i in range(50):
-		jeu._sur_mesure(Vector3.ZERO, Vector3(0, 0, 1), 0.01)
+		jeu._sur_mesure(Vector3.ZERO, Vector3(0, -1, 0), 0.01)
 	jeu.angle = 0.2
 	jeu.ancrer_visee()
 	var direction: Vector3 = jeu.direction()
@@ -31,9 +31,9 @@ func tester() -> void:
 	verifier("camera suit la visee sans retard angulaire", depuis_camera.normalized().dot(direction) > 0.9999)
 	var compte: int = jeu.coups
 	for i in range(20):
-		jeu._sur_mesure(Vector3(-60, 8, 0), Vector3(0, 0, 1), 0.01)
+		jeu._sur_mesure(Vector3(60, -8, 0), Vector3(0, -1, 0), 0.01)
 	for i in range(30):
-		jeu._sur_mesure(Vector3(100, 8, 0), Vector3(0, 0, 1), 0.01)
+		jeu._sur_mesure(Vector3(-100, -8, 0), Vector3(0, -1, 0), 0.01)
 	await physics_frame
 	await physics_frame
 	verifier("le geste declenche une vraie impulsion dans le jeu", jeu.coups == compte + 1 and jeu.balle.linear_velocity.length() > 0.2)
@@ -42,8 +42,8 @@ func tester() -> void:
 	v.y = 0
 	verifier("balle dans la direction choisie", v.normalized().dot(direction) > 0.98)
 	for i in range(20):
-		jeu._sur_mesure(Vector3(-60, 0, 0), Vector3(0, 0, 1), 0.01)
+		jeu._sur_mesure(Vector3(60, 0, 0), Vector3(0, -1, 0), 0.01)
 	for i in range(30):
-		jeu._sur_mesure(Vector3(300, 0, 0), Vector3(0, 0, 1), 0.01)
+		jeu._sur_mesure(Vector3(-300, 0, 0), Vector3(0, -1, 0), 0.01)
 	verifier("aucun nouveau tir pendant que la balle roule", jeu.coups == compte + 1)
 	quit(1 if echecs else 0)

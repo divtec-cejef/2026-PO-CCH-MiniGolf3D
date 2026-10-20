@@ -18,6 +18,14 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
 
 - **`Depart`** (Marker3D) : position où faire apparaître la balle au début
   du trou et après une pénalité si aucun coup n'a encore été joué.
+- **`Chemin`** (Path3D, enfant direct de la racine) : trajet conseillé, au
+  sol (y = 0), du départ jusqu'au mur du fond — **pas jusqu'au trou**. Il
+  passe par le pont, à côté du sable, au milieu des allées. Quand
+  plusieurs trajets existent (l'île de la map 5), un Path3D par trajet
+  dont le nom commence par `Chemin` (`Chemin`, `CheminDroite`) : le jeu
+  suit le plus proche de la balle. À chaque coup, la caméra se tourne
+  vers le point du trajet le plus loin qu'elle voit sans mur, eau ni
+  sable devant ; sans `Chemin`, elle vise le trou.
 - **Area3D dans le groupe `"trou"`** : zone au fond de la cavité du trou.
   Quand la balle y entre → trou réussi, passer à la map suivante.
 - **Area3D dans le groupe `"sable"`** : la balle doit être **ralentie**

@@ -16,6 +16,12 @@ const RATTRAPAGE := 12.0
 # passe cet age, la derniere vitesse recue n'est plus une information : le club
 # s'est tu, et continuer a avancer ferait partir la visee toute seule
 const EXTRAPOLE_MAX := 0.1
+# a plat sur une table, la gravite tombe sur Z ; monte sur le club, elle tombe dans
+# le plan de l'ecran (Y ou X selon le stick) a plus de 0.9 g, a l'adresse comme
+# pendant un putt (releves du 29.09)
+const DEBOUT := 0.7
+# ms qu'un stick doit passer couche avant qu'un stick debout lui prenne la main
+const COUCHE_MIN := 500
 
 var yaw := 0.0
 var pic := 0.0
@@ -28,6 +34,7 @@ var _sequence := -1
 var _instant := -1
 var _adresse := ""
 var _sessions_finies: Array[String] = []
+var _debout := -1
 
 var _yaw_recu := 0.0
 var _vitesse := 0.0
@@ -136,17 +143,25 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 	var instant := int(champs[14])
 	if instant < 0 or sequence < 0 or session.length() != 16:
 		return
+	var debout := Vector2(float(champs[11]), float(champs[12])).length() > DEBOUT
+	# Un stick debranche du cable reste allume sur sa batterie et continue d'emettre :
+	# le stick monte sur le club prend la main, jamais un stick pose.
 	if not _adresse.is_empty() and adresse != _adresse and actif():
-		return
+		if not debout or (_debout >= 0 and _instant - _debout < COUCHE_MIN):
+			return
 	if session in _sessions_finies:
 		return
 	if session != _session:
 		if not _session.is_empty():
-			_sessions_finies.append(_session)
+			# seul un redemarrage enterre une session : un stick qu'on a seulement
+			# pose doit pouvoir reprendre la main
+			if adresse == _adresse:
+				_sessions_finies.append(_session)
 			rupture.emit()
 		_session = session
 		_sequence = -1
 		_instant = -1
+		_debout = -1
 	if sequence <= _sequence or instant <= _instant:
 		return
 	var dt := (instant - _instant) / 1000.0 if _instant >= 0 else 0.0
@@ -154,6 +169,8 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 	_adresse = adresse
 	_sequence = sequence
 	_instant = instant
+	if debout:
+		_debout = instant
 	_dernier = Time.get_ticks_msec()
 	brut_disponible = true
 	if not continu or dt <= 0.0 or dt > 0.08:

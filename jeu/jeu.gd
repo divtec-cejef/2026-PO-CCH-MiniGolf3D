@@ -19,6 +19,10 @@ const AMORTI_NORMAL := 0.6
 const SENS_VISEE := 1.0
 # la camera suit la direction visee : trop lente, elle donne une visee molle
 const SUIVI_CAMERA := 12.0
+# jusqu'ou la camera cherche un point du chemin a regarder, devant la balle
+const VUE_CHEMIN := 6.0
+# recentrage de la visee a l'arret de la balle ; le club garde la main pendant
+const DUREE_RECADRAGE := 0.7
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -42,11 +46,18 @@ var dernier_coup := Vector3.ZERO
 var centre_camera := Vector3.ZERO
 var zones_sable := 0
 var capteur_vu := false
+var jouable_avant := false
+var ecart_recadrage := 0.0
+var recadrage := DUREE_RECADRAGE
 var capteur := Capteur.new()
 var geste := TirAuto.new()
+var attendre_espace := false
 
 
 func _ready() -> void:
+	geste.gaucher = Partie.gaucher
+	attendre_espace = Input.is_action_pressed("ui_accept")
+	hud.changer_main.connect(_changer_main)
 	add_child(capteur)
 	# un enfant est traite apres son parent : sans cette priorite, la visee lue
 	# ici serait toujours celle de l'image precedente
@@ -82,7 +93,8 @@ func charger(i: int) -> void:
 
 	brancher_zones()
 	depart = (map.get_node("Depart") as Marker3D).global_position
-	angle = angle_vers_trou()
+	angle = angle_parcours(depart)
+	recadrage = DUREE_RECADRAGE
 	poser_balle(depart)
 	hud.afficher("")
 	maj_hud()
@@ -106,13 +118,69 @@ func brancher_zones() -> void:
 		z.body_exited.connect(_sur_sortie_sable)
 
 
-func angle_vers_trou() -> float:
+func angle_vers_trou(depuis: Vector3) -> float:
 	var t := zones("trou")
 	if t.is_empty():
 		return 0.0
-	var v: Vector3 = t[0].global_position - depart
+	var v: Vector3 = t[0].global_position - depuis
 	# la fleche pointe vers -Z dans l'espace local du viseur
 	return atan2(-v.x, -v.z)
+
+
+# Les Chemin* (Path3D) suivent le trajet conseille. La camera regarde le point du
+# trajet le plus loin visible depuis la balle : jamais un mur, l'eau ou le sable, et
+# pas le trou non plus, le joueur garde la visee fine. Sans Chemin, on vise le trou.
+func angle_parcours(depuis: Vector3) -> float:
+	var trou := angle_vers_trou(depuis)
+	var chemin := chemin_proche(depuis)
+	if chemin == null:
+		return trou
+	var courbe := chemin.curve
+	var d := courbe.get_closest_offset(chemin.to_local(depuis))
+	var fin := minf(d + VUE_CHEMIN, courbe.get_baked_length())
+	# au ras du sol (y = 0) : les zones d'eau ne le depassent que de 5 cm
+	var sol := Vector3(depuis.x, 0.03, depuis.z)
+	var cible := sol
+	while d <= fin:
+		var p := chemin.to_global(courbe.sample_baked(d))
+		p.y = sol.y
+		if bloque(sol, p):
+			break
+		cible = p
+		d += 0.25
+	var v := cible - sol
+	# rien de visible, ou balle qui a depasse le trou : le mur du fond n'est pas une
+	# direction de jeu
+	if v.length() < 0.1 or v.dot(Vector3(0, 0, -1).rotated(Vector3.UP, trou)) < 0.0:
+		return trou
+	return atan2(-v.x, -v.z)
+
+
+# la map 5 a un trajet de chaque cote de l'ile : on suit celui de la balle
+func chemin_proche(depuis: Vector3) -> Path3D:
+	var res: Path3D = null
+	var ecart := INF
+	for c in map.get_children():
+		if c is Path3D and c.name.begins_with("Chemin"):
+			var e: float = c.to_global(c.curve.get_closest_point(c.to_local(depuis))).distance_to(depuis)
+			if e < ecart:
+				ecart = e
+				res = c
+	return res
+
+
+# murs, eau ou sable entre deux points
+func bloque(de: Vector3, a: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(de, a)
+	q.collide_with_areas = true
+	var sauf: Array[RID] = []
+	# au premier chargement, la visee est calculee avant que la balle existe
+	if balle:
+		sauf.append(balle.get_rid())
+	for z in zones("trou"):
+		sauf.append(z.get_rid())
+	q.exclude = sauf
+	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func poser_balle(p: Vector3) -> void:
@@ -163,22 +231,46 @@ func _process(delta: float) -> void:
 		return
 
 	var jouable := not trou_fait and balle.arretee()
+	hud.maj_main(Partie.gaucher, jouable and not geste.verrouille())
+	if attendre_espace and not Input.is_action_pressed("ui_accept"):
+		attendre_espace = false
+	var nouveau_coup := jouable and not jouable_avant
+	jouable_avant = jouable
 	viseur.visible = jouable
 	if not jouable:
 		suivre_camera(delta)
 		return
 
-	if vu and not geste.verrouille():
-		angle = angle_ref + deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE
+	# la visee suit le club 1:1 : sans ce recentrage, suivre un parcours qui tourne
+	# obligerait le joueur a tourner avec lui, jusqu'a finir dos a l'ecran
+	if nouveau_coup:
+		ancrer_visee()
+		ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
+		recadrage = 0.0
+
+	var verrou := vu and geste.verrouille()
+	if not verrou:
+		# c'est la reference qui tourne : fleche et camera bougent ensemble et le club
+		# vise par-dessus. Avance ici plutot qu'en Tween, pour rester fige pendant un
+		# swing : le tir part de angle_ref, il doit valoir ce qui etait affiche
+		if recadrage < DUREE_RECADRAGE:
+			var fait := smoothstep(0.0, DUREE_RECADRAGE, recadrage)
+			recadrage = minf(recadrage + delta, DUREE_RECADRAGE)
+			angle_ref += ecart_recadrage * (smoothstep(0.0, DUREE_RECADRAGE, recadrage) - fait)
+		angle = angle_ref
+		if vu:
+			angle += deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE
 	viseur.rotation.y = angle
 	suivre_camera(delta)
 	# Le clavier ne doit pas contourner le verrou pendant un swing ou la remise au repos.
-	if vu and geste.verrouille():
+	if verrou:
 		hud.maj_jauge(geste.force)
 		return
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
 	# visee qui a derive sans avoir a recalibrer en pleine partie
+	if Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right"):
+		recadrage = DUREE_RECADRAGE
 	if Input.is_action_pressed("ui_left"):
 		angle += VITESSE_VISEE * delta
 		yaw_ref = geste.yaw
@@ -188,7 +280,7 @@ func _process(delta: float) -> void:
 		yaw_ref = geste.yaw
 		angle_ref = angle
 
-	if Input.is_action_pressed("ui_accept"):
+	if Input.is_action_pressed("ui_accept") and not attendre_espace:
 		charge = true
 		puissance = min(puissance + VITESSE_CHARGE * delta, PUISSANCE_MAX)
 	elif charge:
@@ -214,6 +306,20 @@ func tirer() -> void:
 	coups += 1
 	hud.afficher("")
 	maj_hud()
+
+
+func _changer_main() -> void:
+	if trou_fait or not balle.arretee() or geste.verrouille():
+		return
+	Partie.gaucher = not Partie.gaucher
+	geste.choisir_main(Partie.gaucher)
+	if not capteur.actif() or not capteur.brut_disponible:
+		geste.annuler()
+	charge = false
+	puissance = 0.0
+	attendre_espace = Input.is_action_pressed("ui_accept")
+	ancrer_visee()
+	hud.maj_main(Partie.gaucher, not geste.verrouille())
 
 
 func suivre_camera(delta: float) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=32 format=3]
+[gd_scene load_steps=33 format=3]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vert"]
 albedo_color = Color(0.24, 0.55, 0.28, 1)
@@ -101,6 +101,13 @@ sky_material = SubResource("ProceduralSkyMaterial_1")
 background_mode = 2
 sky = SubResource("Sky_1")
 tonemap_mode = 2
+
+[sub_resource type="Curve3D" id="Curve3D_chemin"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0, -0.5, 0, 0, 0, 0, 0, 0, 0, 0, -10, 0, 0, 0, 0, 0, 0, 8, 0, -10, 0, 0, 0, 0, 0, 0, 8, 0, -19.5),
+"tilts": PackedFloat32Array(0, 0, 0, 0)
+}
+point_count = 4
 
 [node name="Map4" type="Node3D"]
 
@@ -563,6 +570,9 @@ shadow_enabled = true
 
 [node name="Depart" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -2)
+
+[node name="Chemin" type="Path3D" parent="."]
+curve = SubResource("Curve3D_chemin")
 
 [node name="CameraApercu" type="Camera3D" parent="."]
 transform = Transform3D(0.7926, -0.3787, 0.4778, 0, 0.7837, 0.6212, -0.6097, -0.4923, 0.6212, 14, 13, 3)
