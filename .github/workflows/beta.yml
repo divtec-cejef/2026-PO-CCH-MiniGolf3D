@@ -34,9 +34,9 @@ jobs:
         run: |
           url=https://github.com/godotengine/godot-builds/releases/download/$GODOT
           mkdir -p ~/godot ~/.local/share/godot/export_templates
-          curl -sSL -o godot.zip $url/Godot_v${GODOT}_linux.x86_64.zip
+          curl -sSL --proto '=https' -o godot.zip $url/Godot_v${GODOT}_linux.x86_64.zip
           unzip -q godot.zip -d ~/godot
-          curl -sSL -o templates.tpz $url/Godot_v${GODOT}_export_templates.tpz
+          curl -sSL --proto '=https' -o templates.tpz $url/Godot_v${GODOT}_export_templates.tpz
           unzip -q templates.tpz
           mv templates ~/.local/share/godot/export_templates/${GODOT/-/.}
 
