@@ -34,7 +34,6 @@ func _ready() -> void:
 
 
 func maj_main(gauche: bool, disponible: bool) -> void:
-	# FIXME: inverse comme dans menu/choix_main.gd
 	main.text = ("Droitier" if gauche else "Gaucher") + " · changer"
 	main.disabled = not disponible
 	main.tooltip_text = "Changer de côté" if disponible else "Attends la fin du geste et l'arrêt de la balle"

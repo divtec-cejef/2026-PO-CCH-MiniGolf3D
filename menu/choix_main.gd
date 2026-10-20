@@ -18,8 +18,6 @@ func _init() -> void:
 	var choix := HBoxContainer.new()
 	choix.add_theme_constant_override("separation", 20)
 	add_child(choix)
-	# FIXME: noms inverses, le geste reel sort a l'envers avec le montage actuel
-	# du stick (sens du swing dans jeu/tir_auto.gd). Meme inversion dans hud.gd.
 	gauche = bouton("Droitier", Vector2(250, 112), 32)
 	droite = bouton("Gaucher", Vector2(250, 112), 32)
 	choix.add_child(droite)
