@@ -12,6 +12,8 @@ Ce projet a pour but de créer un jeu de mini-golf 3D contrôlé par les mouveme
 2. Mettre le PC et le club sur le même WiFi, puis allumer le club (voir [firmware](firmware/README.md)).
 3. Lancer l'exe. Le jeu trouve le club tout seul.
 
+Ensuite, plus besoin de retélécharger : au lancement, s'il a internet, l'exe se met tout seul à la dernière version de `main` puis redémarre. Sans internet, il démarre avec la version qu'il a.
+
 Au premier lancement, Windows pose deux questions :
 - SmartScreen : « Informations complémentaires » puis « Exécuter quand même » (l'exe n'est pas signé).
 - Pare-feu : autoriser sur les réseaux **privés**. Si on refuse, le jeu ne reçoit rien du club. Pour corriger, aller dans Pare-feu Windows → Autoriser une application.

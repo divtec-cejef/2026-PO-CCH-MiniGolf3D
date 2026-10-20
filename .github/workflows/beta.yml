@@ -40,6 +40,14 @@ jobs:
           unzip -q templates.tpz
           mv templates ~/.local/share/godot/export_templates/${GODOT/-/.}
 
+      # la version et le jeton de mise a jour n'existent que dans l'exe publie,
+      # jamais dans le depot ; l'exe d'une PR n'a pas de jeton et ne se remplace pas
+      - name: Version
+        env:
+          JETON: ${{ github.event_name != 'pull_request' && secrets.MAJ_JETON || '' }}
+        run: |
+          sed -i '/^\[application\]$/a config/version="beta-${{ github.run_number }}"' project.godot
+          printf '\n[maj]\n\njeton="%s"\n' "$JETON" >> project.godot
       - name: Export
         run: |
           godot=~/godot/Godot_v${GODOT}_linux.x86_64
