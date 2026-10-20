@@ -25,7 +25,7 @@ du WiFi : c'est là que le réseau se règle, pas dans le code.
 2. **Un clic** sur le bouton latéral du club. Il démarre seul sur sa batterie,
    affiche un décompte de 5 s : le tenir **immobile, tête au sol**, c'est la
    calibration.
-3. Lancer le jeu : `.\outils\jouer.ps1`
+3. Lancer le jeu : `MiniGolf3D.exe` des Releases, ou `.\outils\jouer.ps1` depuis les sources
 
 ## Viser, puis frapper sans bouton
 
@@ -69,9 +69,10 @@ Le bouton du stick sert encore à sa calibration interne, pas à déclencher le 
 
 ## Changer de PC : rien à configurer
 
-`outils/jouer.ps1` annonce la machine au club avant de démarrer le jeu, et le club
-envoie ses mesures à qui vient de lui parler. Un coéquipier prend donc le stick
-déjà flashé, lance `jouer.ps1`, et joue — aucune adresse à toucher nulle part.
+Le jeu annonce la machine au club dès son lancement, puis toutes les 2 s tant
+que le club reste muet. Le club envoie ses mesures à qui vient de lui parler. Un
+coéquipier prend donc le stick déjà flashé, lance le jeu, et joue — aucune
+adresse à toucher nulle part.
 
 L'adresse en haut de `club.py` n'est plus qu'un défaut, utilisé tant que personne
 ne s'est annoncé :
