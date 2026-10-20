@@ -48,6 +48,15 @@ jobs:
           $godot --headless --export-release "Windows Desktop" build/MiniGolf3D.exe
           test -s build/MiniGolf3D.exe
 
+      # sur une PR, l'exe reste telechargeable depuis la page du run pour le tester
+      # sur un autre poste avant de merger
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: MiniGolf3D
+          path: build/MiniGolf3D.exe
+          retention-days: 7
+
       - name: Release
         if: github.event_name != 'pull_request'
         env:
