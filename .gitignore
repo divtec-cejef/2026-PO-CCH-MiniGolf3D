@@ -11,3 +11,6 @@ outils/mesure.source
 outils/mesure.*.translation
 outils/mesure.csv.import
 __pycache__/
+
+# exports du jeu, publies dans les Releases
+build/
