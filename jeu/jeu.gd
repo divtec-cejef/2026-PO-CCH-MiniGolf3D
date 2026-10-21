@@ -203,6 +203,12 @@ func ancrer_visee() -> void:
 	yaw_ref = geste.yaw
 
 
+func recentrer() -> void:
+	ancrer_visee()
+	ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
+	recadrage = 0.0
+
+
 func direction() -> Vector3:
 	return Vector3(0, 0, -1).rotated(Vector3.UP, angle)
 
@@ -240,9 +246,7 @@ func _process(delta: float) -> void:
 	# la visee suit le club 1:1 : sans ce recentrage, suivre un parcours qui tourne
 	# obligerait le joueur a tourner avec lui, jusqu'a finir dos a l'ecran
 	if nouveau_coup:
-		ancrer_visee()
-		ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
-		recadrage = 0.0
+		recentrer()
 
 	var verrou := vu and geste.verrouille()
 	if not verrou:
