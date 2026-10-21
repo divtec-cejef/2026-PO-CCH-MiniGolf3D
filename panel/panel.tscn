@@ -1,0 +1,205 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://panel/panel.gd" id="1_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bouton"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.25, 0.27, 0.31, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_survol"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.34, 0.37, 0.42, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_appui"]
+content_margin_left = 18.0
+content_margin_right = 18.0
+bg_color = Color(0.2, 0.5, 0.3, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="Theme_panel"]
+default_font_size = 22
+Button/styles/normal = SubResource("StyleBoxFlat_bouton")
+Button/styles/hover = SubResource("StyleBoxFlat_survol")
+Button/styles/pressed = SubResource("StyleBoxFlat_appui")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bandeau"]
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.75, 0.12, 0.12, 1)
+
+[node name="Panel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_panel")
+script = ExtResource("1_panel")
+
+[node name="Fond" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.1, 0.11, 1)
+
+[node name="Marges" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="Colonne" type="VBoxContainer" parent="Marges"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Bandeau" type="Label" parent="Marges/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_bandeau")
+text = "Jeu injoignable : est-il lancé ? Pare-feu : UDP 4212"
+horizontal_alignment = 1
+
+[node name="Titre" type="Label" parent="Marges/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "MiniGolf 3D · poste admin"
+
+[node name="Liaison" type="Label" parent="Marges/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Recherche du jeu…"
+
+[node name="Entete" type="HBoxContainer" parent="Marges/Colonne"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Club" type="Label" parent="Marges/Colonne/Entete"]
+custom_minimum_size = Vector2(254, 0)
+layout_mode = 2
+text = "Club (IP)"
+
+[node name="Batterie" type="Label" parent="Marges/Colonne/Entete"]
+custom_minimum_size = Vector2(212, 0)
+layout_mode = 2
+text = "Batterie"
+
+[node name="Liaison" type="Label" parent="Marges/Colonne/Entete"]
+custom_minimum_size = Vector2(142, 0)
+layout_mode = 2
+text = "Liaison"
+
+[node name="Posture" type="Label" parent="Marges/Colonne/Entete"]
+custom_minimum_size = Vector2(142, 0)
+layout_mode = 2
+text = "Posture"
+
+[node name="Clubs" type="VBoxContainer" parent="Marges/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Partie" type="Label" parent="Marges/Colonne"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Partie en cours"
+
+[node name="Ordres" type="HFlowContainer" parent="Marges/Colonne"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Recentrer" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Recentrer"
+metadata/ordre = "recentrer"
+
+[node name="Depart" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Balle au départ"
+metadata/ordre = "depart"
+
+[node name="Calib" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Recalibrer"
+metadata/ordre = "calib"
+
+[node name="Nouvelle" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Nouvelle partie"
+metadata/ordre = "nouvelle"
+
+[node name="Map1" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Map 1"
+metadata/ordre = "map 1"
+
+[node name="Map2" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Map 2"
+metadata/ordre = "map 2"
+
+[node name="Map3" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Map 3"
+metadata/ordre = "map 3"
+
+[node name="Map4" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Map 4"
+metadata/ordre = "map 4"
+
+[node name="Map5" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Map 5"
+metadata/ordre = "map 5"
+
+[node name="Auto" type="Button" parent="Marges/Colonne/Ordres" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Club auto"
+metadata/ordre = "club"
+
+[node name="TitreJournal" type="Label" parent="Marges/Colonne"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Journal"
+
+[node name="Journal" type="RichTextLabel" parent="Marges/Colonne"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true

@@ -1,0 +1,82 @@
+extends SceneTree
+
+# Verifie que le panel parle au jeu par UDP, avec un faux jeu sur 4212 :
+# godot --headless --path . --script res://outils/test_panel.gd
+
+var jeu := PacketPeerUDP.new()
+var panel: Control
+var echecs := 0
+
+
+func verifier(nom: String, condition: bool) -> void:
+	print(("OK   " if condition else "ECHEC ") + nom)
+	if not condition:
+		echecs += 1
+
+
+func _initialize() -> void:
+	call_deferred("tester")
+
+
+func ecouter(duree: float) -> Array:
+	var recus := []
+	var fin := Time.get_ticks_msec() + duree * 1000.0
+	while Time.get_ticks_msec() < fin:
+		await process_frame
+		while jeu.get_available_packet_count() > 0:
+			var texte := jeu.get_packet().get_string_from_utf8()
+			recus.append({"texte": texte, "ip": jeu.get_packet_ip(), "port": jeu.get_packet_port()})
+	return recus
+
+
+func a_recu(recus: Array, texte: String) -> bool:
+	return recus.any(func(r): return r.texte == texte)
+
+
+func bouton(ordre: String) -> Button:
+	for b in get_nodes_in_group("ordres"):
+		if b.get_meta("ordre") == ordre:
+			return b
+	return null
+
+
+func tester() -> void:
+	# les autoloads tiennent 4210 et 4212 : en vrai, le panel tourne sans eux
+	root.get_node("Clubs").capteur.free()
+	root.get_node("Admin").free()
+	verifier("faux jeu sur 4212", jeu.bind(4212) == OK)
+	panel = load("res://panel/panel.tscn").instantiate()
+	root.add_child(panel)
+
+	var recus := await ecouter(0.5)
+	verifier("salut recu au demarrage", a_recu(recus, "salut"))
+	verifier("bandeau visible sans etat", panel.get_node("%Bandeau").visible)
+	var adresse: Dictionary = recus[0] if not recus.is_empty() else {"ip": "127.0.0.1", "port": 0}
+
+	var clubs := []
+	for i in range(1, 6):
+		clubs.append({"ip": "10.0.0.%d" % i, "batt": 90 - 15 * i, "age": 9000 if i == 5 else 100,
+			"debout": i == 2, "etat": 0})
+	var etat := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4,
+		"actif": "10.0.0.1", "suivi": "10.0.0.1", "clubs": clubs})
+	jeu.set_dest_address(adresse.ip, adresse.port)
+	jeu.put_packet(etat.to_utf8_buffer())
+	await ecouter(0.3)
+	var liste: Node = panel.get_node("%Clubs")
+	verifier("5 lignes affichees", liste.get_child_count() == 5)
+	verifier("bandeau cache avec un etat", not panel.get_node("%Bandeau").visible)
+	verifier("club muet : liaison rouge", liste.get_child(4).get_node("%Liaison").text == "Muet")
+	verifier("club en ligne", liste.get_child(0).get_node("%Liaison").text == "En ligne")
+
+	liste.get_child(2).get_node("%Activer").pressed.emit()
+	recus = await ecouter(0.3)
+	verifier("Activer 3e ligne : club 10.0.0.3", a_recu(recus, "club 10.0.0.3"))
+	bouton("recentrer").pressed.emit()
+	recus = await ecouter(0.3)
+	verifier("recentrer envoye", a_recu(recus, "recentrer"))
+
+	# plus d'etat : le bandeau revient, et le panel continue de saluer le jeu
+	recus = await ecouter(2.6)
+	verifier("bandeau visible apres 2 s de silence", panel.get_node("%Bandeau").visible)
+	verifier("salut repete", a_recu(recus, "salut"))
+	quit(1 if echecs else 0)
