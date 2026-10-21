@@ -49,7 +49,7 @@ var capteur_vu := false
 var jouable_avant := false
 var ecart_recadrage := 0.0
 var recadrage := DUREE_RECADRAGE
-var capteur := Capteur.new()
+var capteur := Clubs.capteur
 var geste := TirAuto.new()
 var attendre_espace := false
 
@@ -58,10 +58,6 @@ func _ready() -> void:
 	geste.gaucher = Partie.gaucher
 	attendre_espace = Input.is_action_pressed("ui_accept")
 	hud.changer_main.connect(_changer_main)
-	add_child(capteur)
-	# un enfant est traite apres son parent : sans cette priorite, la visee lue
-	# ici serait toujours celle de l'image precedente
-	capteur.process_priority = -1
 	capteur.mesure.connect(_sur_mesure)
 	capteur.rupture.connect(geste.interrompre)
 	capteur.pause_mesures.connect(geste.suspendre)
