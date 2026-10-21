@@ -49,7 +49,7 @@ var capteur_vu := false
 var jouable_avant := false
 var ecart_recadrage := 0.0
 var recadrage := DUREE_RECADRAGE
-var capteur := Capteur.new()
+var capteur := Clubs.capteur
 var geste := TirAuto.new()
 var attendre_espace := false
 
@@ -58,10 +58,6 @@ func _ready() -> void:
 	geste.gaucher = Partie.gaucher
 	attendre_espace = Input.is_action_pressed("ui_accept")
 	hud.changer_main.connect(_changer_main)
-	add_child(capteur)
-	# un enfant est traite apres son parent : sans cette priorite, la visee lue
-	# ici serait toujours celle de l'image precedente
-	capteur.process_priority = -1
 	capteur.mesure.connect(_sur_mesure)
 	capteur.rupture.connect(geste.interrompre)
 	capteur.pause_mesures.connect(geste.suspendre)
@@ -207,6 +203,12 @@ func ancrer_visee() -> void:
 	yaw_ref = geste.yaw
 
 
+func recentrer() -> void:
+	ancrer_visee()
+	ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
+	recadrage = 0.0
+
+
 func direction() -> Vector3:
 	return Vector3(0, 0, -1).rotated(Vector3.UP, angle)
 
@@ -244,9 +246,7 @@ func _process(delta: float) -> void:
 	# la visee suit le club 1:1 : sans ce recentrage, suivre un parcours qui tourne
 	# obligerait le joueur a tourner avec lui, jusqu'a finir dos a l'ecran
 	if nouveau_coup:
-		ancrer_visee()
-		ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
-		recadrage = 0.0
+		recentrer()
 
 	var verrou := vu and geste.verrouille()
 	if not verrou:

@@ -12,6 +12,8 @@ Ce projet a pour but de créer un jeu de mini-golf 3D contrôlé par les mouveme
 2. Mettre le PC et le club sur le même WiFi, puis allumer le club (voir [firmware](firmware/README.md)).
 3. Lancer l'exe. Le jeu trouve le club tout seul.
 
+Panel admin (2e PC du stand) : télécharger `Panel.exe` dans la même Release et le lancer, il trouve le jeu sur le réseau. Depuis les sources : `godot --path . res://panel/panel.tscn`.
+
 Au premier lancement, Windows pose deux questions :
 - SmartScreen : « Informations complémentaires » puis « Exécuter quand même » (l'exe n'est pas signé).
 - Pare-feu : autoriser sur les réseaux **privés**. Si on refuse, le jeu ne reçoit rien du club. Pour corriger, aller dans Pare-feu Windows → Autoriser une application.

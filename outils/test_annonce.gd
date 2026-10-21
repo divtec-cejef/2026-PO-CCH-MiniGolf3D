@@ -19,6 +19,8 @@ func _initialize() -> void:
 func tester() -> void:
 	var club := PacketPeerUDP.new()
 	verifier("ecoute du port du club", club.bind(Capteur.PORT_CLUB) == OK)
+	# l'autoload tient deja le port 4210 : on le libere pour tester un capteur neuf
+	root.get_node("Clubs").capteur.free()
 	var capteur := Capteur.new()
 	root.add_child(capteur)
 	var recus: Array[String] = []

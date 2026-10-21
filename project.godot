@@ -18,6 +18,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 Sons="*uid://dbco5lpjcx35x"
+Clubs="*res://jeu/clubs.gd"
+Admin="*res://jeu/admin.gd"
 
 [physics]
 

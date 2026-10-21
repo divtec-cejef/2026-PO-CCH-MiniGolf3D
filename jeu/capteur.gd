@@ -9,8 +9,8 @@ signal pause_mesures
 const PORT := 4210
 const PORT_CLUB := 4211
 # le club ne guette ses ordres que cinq fois par seconde et un paquet peut se
-# perdre : on se rannonce tant qu'il reste muet, ce qui couvre aussi un club
-# allume apres le jeu
+# perdre : on se rannonce en continu, meme quand un club joue, pour qu'un autre
+# club allume apres le jeu (ou redemarre) nous retrouve aussi
 const RAPPEL := 2.0
 const SILENCE_MAX := 500
 # le club mesure plus vite que le jeu n'affiche, mais le WiFi livre par a-coups :
@@ -40,6 +40,19 @@ var _instant := -1
 var _adresse := ""
 var _sessions_finies: Array[String] = []
 var _debout := -1
+# ip -> {batt, vu, debout, etat}, tenue a jour pour tous les clubs entendus
+var fiches := {}
+# vide = le jeu suit celui qui joue ; sinon, seul ce club pilote
+var club_choisi := "":
+	set(ip):
+		if ip == club_choisi:
+			return
+		club_choisi = ip
+		# la session de l'ancien club n'est pas enterree : on doit pouvoir y revenir
+		_session = ""
+		_adresse = ""
+		_dernier = -SILENCE_MAX
+		rupture.emit()
 
 var _yaw_recu := 0.0
 var _vitesse := 0.0
@@ -60,7 +73,7 @@ func actif() -> bool:
 
 func _process(delta: float) -> void:
 	_rappel -= delta
-	if _rappel <= 0.0 and not actif():
+	if _rappel <= 0.0:
 		_rappel = RAPPEL
 		annoncer()
 
@@ -73,9 +86,13 @@ func _process(delta: float) -> void:
 		if "\n" in paquet:
 			lire_paquet(paquet, _socket.get_packet_ip())
 			continue
+		var ip := _socket.get_packet_ip()
 		var champs := paquet.split(";")
+		# le premier paquet d'un club n'a qu'une ligne : il doit remplir sa fiche aussi
 		if champs.size() == 17:
-			lire_mesure(champs, _socket.get_packet_ip())
+			lire_mesure(champs, ip)
+			continue
+		if not club_choisi.is_empty() and ip != club_choisi:
 			continue
 		# les champs au-dela du troisieme sont de la telemetrie, le jeu ne lit que
 		# ce dont il a besoin
@@ -141,6 +158,13 @@ func annoncer() -> void:
 		udp.close()
 
 
+func envoyer(ip: String, ordre: String) -> void:
+	var udp := PacketPeerUDP.new()
+	udp.set_dest_address(ip, PORT_CLUB)
+	udp.put_packet(ordre.to_utf8_buffer())
+	udp.close()
+
+
 func lire_paquet(paquet: String, adresse: String) -> void:
 	# Les anciennes mesures repetees recuperent les pertes ; la sequence dedoublonne.
 	var lignes := paquet.split("\n", false)
@@ -171,9 +195,14 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 	if instant < 0 or sequence < 0 or session.length() != 16:
 		return
 	var debout := Vector2(float(champs[11]), float(champs[12])).length() > DEBOUT
+	fiches[adresse] = {"batt": int(champs[7]), "vu": Time.get_ticks_msec(),
+		"debout": debout, "etat": int(champs[5])}
+	if not club_choisi.is_empty():
+		if adresse != club_choisi:
+			return
 	# Un stick debranche du cable reste allume sur sa batterie et continue d'emettre :
 	# le stick monte sur le club prend la main, jamais un stick pose.
-	if not _adresse.is_empty() and adresse != _adresse and actif():
+	elif not _adresse.is_empty() and adresse != _adresse and actif():
 		if not debout or (_debout >= 0 and _instant - _debout < COUCHE_MIN):
 			return
 	if session in _sessions_finies:

@@ -9,9 +9,9 @@ var prochain := 0.0
 
 
 func _initialize() -> void:
-	capteur = load("res://jeu/capteur.gd").new()
+	# l'autoload tient deja le port 4210 : on ecoute avec son capteur
+	capteur = root.get_node("Clubs").capteur
 	capteur.frappe.connect(_sur_frappe)
-	root.add_child(capteur)
 	print("ecoute UDP sur le port 4210")
 
 
