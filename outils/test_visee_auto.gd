@@ -78,10 +78,13 @@ func tester() -> void:
 	verifier("balle arretee", jeu.balle.arretee())
 	var cible := dir(jeu.angle_parcours(jeu.balle.global_position))
 	verifier("pas de saut de la fleche a l'arret", dir(jeu.angle).dot(cible) < 0.99)
+	# une fleche tenue pendant le recadrage ne doit pas l'interrompre
+	Input.action_press("ui_left")
 	var ensemble := true
 	for i in range(30):
 		await process_frame
 		ensemble = ensemble and regard_camera().dot(dir(jeu.angle)) > 0.9999
+	Input.action_release("ui_left")
 	verifier("fleche et camera tournent ensemble", ensemble)
 	await create_timer(1.0).timeout
 	verifier("visee recentree apres le recadrage", dir(jeu.angle).dot(cible) > 0.9999)
