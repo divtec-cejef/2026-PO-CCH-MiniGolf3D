@@ -268,14 +268,14 @@ func _process(delta: float) -> void:
 		return
 
 	# les fleches restent actives meme avec le club : de quoi rattraper une
-	# visee qui a derive sans avoir a recalibrer en pleine partie
-	if Input.is_action_pressed("ui_left") or Input.is_action_pressed("ui_right"):
-		recadrage = DUREE_RECADRAGE
-	if Input.is_action_pressed("ui_left"):
+	# visee qui a derive sans avoir a recalibrer en pleine partie. Bloquees pendant le
+	# recadrage : une fleche tenue au moment ou la balle s'arrete l'annulait d'office
+	var libre := recadrage >= DUREE_RECADRAGE
+	if libre and Input.is_action_pressed("ui_left"):
 		angle += VITESSE_VISEE * delta
 		yaw_ref = geste.yaw
 		angle_ref = angle
-	if Input.is_action_pressed("ui_right"):
+	if libre and Input.is_action_pressed("ui_right"):
 		angle -= VITESSE_VISEE * delta
 		yaw_ref = geste.yaw
 		angle_ref = angle
