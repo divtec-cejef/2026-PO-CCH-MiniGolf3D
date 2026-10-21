@@ -47,6 +47,8 @@ jobs:
           $godot --headless --import
           $godot --headless --export-release "Windows Desktop" build/MiniGolf3D.exe
           test -s build/MiniGolf3D.exe
+          $godot --headless --export-release "Panel" build/Panel.exe
+          test -s build/Panel.exe
 
       # sur une PR, l'exe reste telechargeable depuis la page du run pour le tester
       # sur un autre poste avant de merger
@@ -54,7 +56,9 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           name: MiniGolf3D
-          path: build/MiniGolf3D.exe
+          path: |
+            build/MiniGolf3D.exe
+            build/Panel.exe
           retention-days: 7
 
       - name: Release
@@ -62,6 +66,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create beta-${{ github.run_number }} build/MiniGolf3D.exe \
+          gh release create beta-${{ github.run_number }} build/MiniGolf3D.exe build/Panel.exe \
             --title "Beta ${{ github.run_number }}" --target ${{ github.sha }} \
             --generate-notes --latest

@@ -11,6 +11,9 @@ var _envoi := 0.0
 
 
 func _ready() -> void:
+	if Clubs.panel:
+		set_process(false)
+		return
 	if _socket.bind(PORT) != OK:
 		push_error("admin : port %d deja pris" % PORT)
 
