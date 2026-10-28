@@ -12,6 +12,8 @@ const FORT := 2.0 / 3.0
 const VERT := Color(0.35, 0.85, 0.4)
 const JAUNE := Color(0.95, 0.82, 0.25)
 const ROUGE := Color(0.9, 0.28, 0.22)
+const DROITIER := preload("res://menu/main_droitier.png")
+const GAUCHER := preload("res://menu/main_gaucher.png")
 
 @onready var infos: Label = $Infos
 @onready var jauge: ProgressBar = $Jauge
@@ -20,21 +22,31 @@ const ROUGE := Color(0.9, 0.28, 0.22)
 
 
 func _ready() -> void:
-	main = preload("res://menu/choix_main.gd").bouton("", Vector2(210, 44), 18)
+	main = preload("res://menu/choix_main.gd").bouton("", Vector2(104, 100), 15)
 	main.name = "Main"
 	main.focus_mode = Control.FOCUS_NONE
+	main.expand_icon = true
+	main.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	main.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	for etat in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style: StyleBoxFlat = main.get_theme_stylebox(etat)
+		style.content_margin_left = 8
+		style.content_margin_right = 8
+		style.content_margin_top = 6
+		style.content_margin_bottom = 4
 	add_child(main)
 	main.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	main.offset_left = -228
+	main.offset_left = -122
 	main.offset_right = -18
 	main.offset_top = 14
-	main.offset_bottom = 58
+	main.offset_bottom = 114
 	main.pressed.connect(func(): changer_main.emit())
 	maj_main(Partie.gaucher, true)
 
 
 func maj_main(gauche: bool, disponible: bool) -> void:
-	main.text = ("Droitier" if gauche else "Gaucher") + " · changer"
+	main.text = "Droitier" if gauche else "Gaucher"
+	main.icon = DROITIER if gauche else GAUCHER
 	main.disabled = not disponible
 	main.tooltip_text = "Changer de côté" if disponible else "Attends la fin du geste et l'arrêt de la balle"
 

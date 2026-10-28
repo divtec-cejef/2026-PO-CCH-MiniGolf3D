@@ -90,13 +90,31 @@ func tester() -> void:
 	recus = await ecouter(0.3)
 	verifier("interrupteur auto : club vide recu", a_recu(recus, "club"))
 
+	bouton("main gauche").pressed.emit()
+	recus = await ecouter(0.3)
+	verifier("clic Gaucher : ordre main gauche", a_recu(recus, "main gauche"))
+	var gauche := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4, "gaucher": true,
+		"main_attente": "", "actif": "", "suivi": "10.0.0.1", "clubs": clubs})
+	jeu.put_packet(gauche.to_utf8_buffer())
+	await ecouter(0.3)
+	verifier("gaucher : bouton Gaucher marque", bouton("main gauche").has_theme_stylebox_override("normal"))
+	verifier("gaucher : bouton Droitier non marque", not bouton("main droite").has_theme_stylebox_override("normal"))
+	var attente := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4, "gaucher": false,
+		"main_attente": "gauche", "actif": "", "suivi": "10.0.0.1", "clubs": clubs})
+	jeu.put_packet(attente.to_utf8_buffer())
+	await ecouter(0.3)
+	verifier("main en attente : aide orange", panel.get_node("%AideMain").text.contains("dès que la balle"))
+	verifier("retour droitier : Droitier marque", bouton("main droite").has_theme_stylebox_override("normal"))
+
 	var menu := JSON.stringify({"scene": "menu", "actif": "", "suivi": "", "clubs": clubs})
 	jeu.put_packet(menu.to_utf8_buffer())
 	await ecouter(0.3)
 	verifier("au menu : recentrer grise", bouton("recentrer").disabled)
+	verifier("au menu : boutons de main actifs", not bouton("main gauche").disabled and not bouton("main droite").disabled)
 
 	# plus d'etat : le bandeau revient, et le panel continue de saluer le jeu
 	recus = await ecouter(2.6)
 	verifier("bandeau visible apres 2 s de silence", panel.get_node("%Bandeau").visible)
 	verifier("salut repete", a_recu(recus, "salut"))
+	verifier("jeu injoignable : boutons de main grises", bouton("main gauche").disabled)
 	quit(1 if echecs else 0)

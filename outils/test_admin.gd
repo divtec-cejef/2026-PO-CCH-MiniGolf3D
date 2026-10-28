@@ -91,6 +91,40 @@ func tester() -> void:
 	await create_timer(0.2).timeout
 	verifier("ordres malformes ignores", jeu.capteur.club_choisi == "" and jeu.index == 0)
 
+	# Partie.gaucher est inverse a l'affichage : true = bouton Droitier
+	Partie.gaucher = true
+	jeu.puissance = 3.0
+	jeu.tirer()
+	await create_timer(0.15).timeout
+	verifier("balle en mouvement", not jeu.balle.arretee())
+	dire("main gauche")
+	await create_timer(0.1).timeout
+	lire_etat()
+	dire("salut")
+	await create_timer(0.6).timeout
+	etat = lire_etat()
+	verifier("main gauche en attente : pas encore changee", Partie.gaucher and etat is Dictionary and etat.main_attente == "gauche")
+	while not jeu.balle.arretee():
+		await physics_frame
+	etat = null
+	for i in range(30):
+		# un vrai panel ouvert sur le PC vole l'adresse de reponse : on la reprend
+		dire("salut")
+		await create_timer(0.1).timeout
+		var recu = lire_etat()
+		if recu is Dictionary:
+			etat = recu
+			if etat.main_attente == "":
+				break
+	verifier("balle arretee : main gauche appliquee", not Partie.gaucher and etat is Dictionary and etat.gaucher == true and etat.main_attente == "")
+	dire("main droite")
+	await create_timer(0.3).timeout
+	verifier("main droite : retour droitier", Partie.gaucher)
+	dire("main")
+	dire("main n'importe quoi")
+	await create_timer(0.2).timeout
+	verifier("ordres main malformes ignores", Partie.gaucher)
+
 	dire("map 2")
 	await create_timer(0.2).timeout
 	verifier("map 2 : index 1", jeu.index == 1)
