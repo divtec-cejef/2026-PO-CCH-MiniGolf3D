@@ -102,7 +102,7 @@ func obeir(texte: String) -> void:
 			get_tree().change_scene_to_file(JEU)
 		"recentrer":
 			# un swing verrouille garde sa direction : le club n'est pas recentre
-			if jeu and jeu.balle.arretee() and not jeu.trou_fait and not jeu.geste.verrouille():
+			if jeu and jeu.peut_jouer() and not jeu.geste.verrouille():
 				jeu.recentrer()
 		"map":
 			if jeu and mots.size() > 1 and mots[1].is_valid_int():

@@ -23,6 +23,8 @@ const SUIVI_CAMERA := 12.0
 const VUE_CHEMIN := 6.0
 # recentrage de la visee a l'arret de la balle ; le club ne reprend la main qu'apres
 const DUREE_RECADRAGE := 0.7
+# le joueur doit avoir le temps de se remettre en position avec le club avant le coup suivant
+const ATTENTE_REJOUER := 1.0
 
 @onready var conteneur: Node3D = $MapCourante
 @onready var viseur: Node3D = $Viseur
@@ -49,6 +51,7 @@ var capteur_vu := false
 var jouable_avant := false
 var ecart_recadrage := 0.0
 var recadrage := DUREE_RECADRAGE
+var attente := 0.0
 var capteur := Clubs.capteur
 var geste := TirAuto.new()
 var attendre_espace := false
@@ -190,6 +193,7 @@ func poser_balle(p: Vector3) -> void:
 	balle.freeze = false
 	balle.linear_damp = AMORTI_NORMAL
 	dernier_coup = pos
+	attente = 0.0
 	centre_camera = balle.global_position
 	puissance = 0.0
 	charge = false
@@ -207,6 +211,10 @@ func recentrer() -> void:
 	ancrer_visee()
 	ecart_recadrage = wrapf(angle_parcours(balle.global_position) - angle, -PI, PI)
 	recadrage = 0.0
+
+
+func peut_jouer() -> bool:
+	return not trou_fait and balle.arretee() and attente <= 0.0
 
 
 func direction() -> Vector3:
@@ -232,7 +240,9 @@ func _process(delta: float) -> void:
 		penalite()
 		return
 
-	var jouable := not trou_fait and balle.arretee()
+	if attente > 0.0:
+		attente = attente - delta if balle.arretee() else ATTENTE_REJOUER
+	var jouable := peut_jouer()
 	hud.maj_main(Partie.gaucher, jouable and not geste.verrouille())
 	if attendre_espace and not Input.is_action_pressed("ui_accept"):
 		attendre_espace = false
@@ -306,13 +316,14 @@ func _process(delta: float) -> void:
 func tirer() -> void:
 	dernier_coup = balle.global_position
 	balle.apply_central_impulse(direction() * puissance)
+	attente = ATTENTE_REJOUER
 	coups += 1
 	hud.afficher("")
 	maj_hud()
 
 
 func _changer_main() -> void:
-	if trou_fait or not balle.arretee() or geste.verrouille():
+	if not peut_jouer() or geste.verrouille():
 		return
 	Partie.gaucher = not Partie.gaucher
 	geste.choisir_main(Partie.gaucher)
@@ -402,7 +413,7 @@ func _enregistrer_score(cle: String, valeur: int) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
-		if capteur.actif() and capteur.brut_disponible and balle.arretee() and not trou_fait:
+		if capteur.actif() and capteur.brut_disponible and peut_jouer():
 			geste.commencer()
 			charge = false
 			puissance = 0.0
@@ -410,11 +421,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _sur_mesure(gyro: Vector3, accel: Vector3, dt: float) -> void:
-	geste.mesurer(gyro, accel, dt, not trou_fait and balle.arretee())
+	geste.mesurer(gyro, accel, dt, peut_jouer())
 
 
 func _sur_geste(ratio: float, yaw_verrouille: float) -> void:
-	if trou_fait or not balle.arretee():
+	if not peut_jouer():
 		return
 	# On utilise explicitement la direction verrouillee, meme entre deux images.
 	angle = angle_ref + deg_to_rad(yaw_verrouille - yaw_ref) * SENS_VISEE

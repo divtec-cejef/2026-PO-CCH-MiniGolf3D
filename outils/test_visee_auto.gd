@@ -76,6 +76,12 @@ func tester() -> void:
 	await process_frame
 	await process_frame
 	verifier("balle arretee", jeu.balle.arretee())
+	verifier("pas jouable juste apres l'arret", not jeu.peut_jouer() and not jeu.viseur.visible)
+	var attente_vue := 0
+	while not jeu.jouable_avant and attente_vue < 300:
+		await process_frame
+		attente_vue += 1
+	verifier("jouable apres l'attente", jeu.peut_jouer() and jeu.viseur.visible)
 	var cible := dir(jeu.angle_parcours(jeu.balle.global_position))
 	verifier("pas de saut de la fleche a l'arret", dir(jeu.angle).dot(cible) < 0.99)
 	# une fleche tenue pendant le recadrage ne doit pas l'interrompre
