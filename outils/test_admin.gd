@@ -52,6 +52,25 @@ func tester() -> void:
 	await create_timer(1.2).timeout
 	verifier("recentrer : visee sur le parcours", absf(wrapf(jeu.angle - cible, -PI, PI)) < 0.01)
 
+	# club present qui tourne pendant tout le recadrage : il ne doit pas le devier
+	jeu.capteur.brut_disponible = true
+	jeu.capteur._dernier = Time.get_ticks_msec()
+	await process_frame
+	jeu.angle_ref += 1.0
+	await process_frame
+	dire("recentrer")
+	var parti := false
+	while not parti or jeu.recadrage < jeu.DUREE_RECADRAGE:
+		parti = parti or jeu.recadrage < jeu.DUREE_RECADRAGE
+		jeu.capteur._dernier = Time.get_ticks_msec()
+		jeu.geste.yaw += 1.0
+		await process_frame
+	verifier("club qui bouge : recadrage mene au bout", absf(wrapf(jeu.angle - cible, -PI, PI)) < 0.01)
+	jeu.geste.yaw += 10.0
+	await process_frame
+	verifier("club repris apres le recadrage", absf(wrapf(jeu.angle - cible - deg_to_rad(10.0), -PI, PI)) < 0.01)
+	jeu.capteur.brut_disponible = false
+
 	var etat = lire_etat()
 	verifier("etat recu", etat is Dictionary)
 	if etat is Dictionary:

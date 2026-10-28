@@ -18,11 +18,16 @@ var _jeu_ip := ""
 var _dernier := -100000
 var _salut := 0.0
 var _actif := ""
+var _suivi := ""
+var _scene := ""
+var _perdu := true
 var _lignes := {}
 var _muets := {}
+var _remplissages := {}
 
 @onready var bandeau: Label = %Bandeau
 @onready var liaison: Label = %Liaison
+@onready var auto: CheckButton = %Auto
 @onready var clubs: VBoxContainer = %Clubs
 @onready var partie: Label = %Partie
 @onready var journal: RichTextLabel = %Journal
@@ -36,6 +41,13 @@ func _ready() -> void:
 	_socket.set_broadcast_enabled(true)
 	for b in get_tree().get_nodes_in_group("ordres"):
 		b.pressed.connect(_ordre.bind(b.get_meta("ordre")))
+	auto.toggled.connect(_auto_bascule)
+	for seuil in [VERT, ORANGE, ROUGE]:
+		var fond := StyleBoxFlat.new()
+		fond.bg_color = seuil
+		fond.set_corner_radius_all(3)
+		_remplissages[seuil] = fond
+	_maj_etat()
 
 
 func _process(delta: float) -> void:
@@ -49,6 +61,9 @@ func _process(delta: float) -> void:
 		# s'il revient sur une autre adresse, on le recherche en broadcast
 		_jeu_ip = ""
 	bandeau.visible = perdu
+	if perdu != _perdu:
+		_perdu = perdu
+		_maj_etat()
 
 	# Admin oublie le panel quand le jeu redemarre : on se rappelle a lui
 	_salut -= delta
@@ -80,6 +95,46 @@ func _ordre(texte: String) -> void:
 		_envoyer_a(_jeu_ip, texte)
 
 
+func _auto_bascule(actif: bool) -> void:
+	if actif:
+		_ordre("club")
+	elif _suivi.is_empty():
+		# rien a imposer : on remet l'interrupteur sans relancer toggled
+		auto.set_pressed_no_signal(true)
+		_noter("Aucun capteur à imposer")
+	else:
+		_ordre("club " + _suivi)
+
+
+func _maj_etat() -> void:
+	liaison.text = "● Recherche du jeu…" if _perdu else "● Jeu connecté — " + _jeu_ip
+	liaison.add_theme_color_override("font_color", ORANGE if _perdu else VERT)
+	auto.disabled = _perdu
+	if _perdu:
+		for l in _lignes.values():
+			l.disabled = true
+	var en_jeu := not _perdu and _scene == "jeu"
+	for b in get_tree().get_nodes_in_group("ordres"):
+		var ordre: String = b.get_meta("ordre")
+		if ordre == "calib":
+			b.disabled = _perdu or _suivi.is_empty()
+		elif ordre == "nouvelle":
+			b.disabled = _perdu
+		else:
+			b.disabled = not en_jeu
+
+
+func _marquer_map(map: int) -> void:
+	for b in get_tree().get_nodes_in_group("ordres"):
+		var ordre: String = b.get_meta("ordre")
+		if not ordre.begins_with("map "):
+			continue
+		if int(ordre.substr(4)) == map:
+			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
+		else:
+			b.remove_theme_stylebox_override("normal")
+
+
 func _noter(texte: String) -> void:
 	journal.append_text("%s  %s\n" % [Time.get_time_string_from_system(), texte])
 
@@ -92,18 +147,24 @@ func _lire(texte: String, ip: String) -> void:
 	if _jeu_ip.is_empty():
 		_noter("Connecté au jeu " + ip)
 	_jeu_ip = ip
-	liaison.text = "Jeu connecté : %s:%d" % [ip, PORT]
+	_perdu = false
 
 	var choisi := str(etat.get("actif", ""))
 	if choisi != _actif:
-		_noter("Club actif : " + (choisi if not choisi.is_empty() else "auto"))
+		_noter("Capteur actif : " + (choisi if not choisi.is_empty() else "auto"))
 		_actif = choisi
-	var en_avant := choisi if not choisi.is_empty() else str(etat.get("suivi", ""))
+	_suivi = str(etat.get("suivi", ""))
+	var en_avant := choisi if not choisi.is_empty() else _suivi
+	auto.set_pressed_no_signal(choisi.is_empty())
 
-	if etat.get("scene") == "jeu" and etat.has_all(["map", "coups", "total"]):
-		partie.text = "Map %d · %d coups · total %d" % [etat.map, etat.coups, etat.total]
+	_scene = str(etat.get("scene", ""))
+	if _scene == "jeu" and etat.has_all(["map", "coups", "total"]):
+		var coups := int(etat.coups)
+		partie.text = "Map %d · %d coup%s sur ce trou · %d au total" % [etat.map, coups, "s" if coups > 1 else "", etat.total]
+		_marquer_map(int(etat.map))
 	else:
-		partie.text = "Pas de partie (menu)"
+		partie.text = "Au menu, pas de partie"
+		_marquer_map(-1)
 
 	var vus := {}
 	for c in etat.clubs:
@@ -121,22 +182,25 @@ func _lire(texte: String, ip: String) -> void:
 		if not vus.has(ip_club):
 			_lignes[ip_club].queue_free()
 			_lignes.erase(ip_club)
+	_maj_etat()
 
 
-func _nouvelle_ligne(ip: String) -> Control:
-	var ligne := LIGNE.instantiate()
+func _nouvelle_ligne(ip: String) -> Button:
+	var ligne: Button = LIGNE.instantiate()
 	clubs.add_child(ligne)
+	ligne.get_node("%Nom").text = "Capteur " + ip.get_slice(".", 3)
 	ligne.get_node("%Ip").text = ip
-	ligne.get_node("%Activer").pressed.connect(_ordre.bind("club " + ip))
+	ligne.pressed.connect(_ordre.bind("club " + ip))
 	return ligne
 
 
-func _remplir(ligne: Control, c: Dictionary, en_avant: bool, choisi: bool) -> void:
+func _remplir(ligne: Button, c: Dictionary, en_avant: bool, choisi: bool) -> void:
 	var ip := str(c.ip)
 	var age := int(c.age)
 	var batt: ProgressBar = ligne.get_node("%Batt")
 	batt.value = float(c.batt)
-	batt.modulate = ORANGE if batt.value < 20.0 else Color.WHITE
+	var seuil := ROUGE if batt.value < 20.0 else (ORANGE if batt.value <= 50.0 else VERT)
+	batt.add_theme_stylebox_override("fill", _remplissages[seuil])
 
 	var couleur := VERT
 	var etat := "En ligne"
@@ -152,11 +216,15 @@ func _remplir(ligne: Control, c: Dictionary, en_avant: bool, choisi: bool) -> vo
 
 	if age >= MUET and not _muets.has(ip):
 		_muets[ip] = true
-		_noter("Club %s muet" % ip)
+		_noter("Capteur %s muet" % ip)
 	elif age < MUET and _muets.has(ip):
 		_muets.erase(ip)
-		_noter("Club %s de retour" % ip)
+		_noter("Capteur %s de retour" % ip)
 
 	ligne.get_node("%Posture").text = "—" if age >= MUET else ("En main" if c.debout else "Posé")
 	ligne.self_modulate = FOND_ACTIF if en_avant else FOND
-	ligne.get_node("%Activer").disabled = choisi
+	var marque: Label = ligne.get_node("%Marque")
+	marque.text = "●" if en_avant else "○"
+	marque.add_theme_color_override("font_color", VERT if en_avant else Color(0.5, 0.52, 0.56))
+	ligne.get_node("%Role").text = "Joue, imposé" if choisi else ("Joue" if en_avant else "")
+	ligne.disabled = choisi or age >= MUET

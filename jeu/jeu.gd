@@ -21,7 +21,7 @@ const SENS_VISEE := 1.0
 const SUIVI_CAMERA := 12.0
 # jusqu'ou la camera cherche un point du chemin a regarder, devant la balle
 const VUE_CHEMIN := 6.0
-# recentrage de la visee a l'arret de la balle ; le club garde la main pendant
+# recentrage de la visee a l'arret de la balle ; le club ne reprend la main qu'apres
 const DUREE_RECADRAGE := 0.7
 
 @onready var conteneur: Node3D = $MapCourante
@@ -257,6 +257,9 @@ func _process(delta: float) -> void:
 			var fait := smoothstep(0.0, DUREE_RECADRAGE, recadrage)
 			recadrage = minf(recadrage + delta, DUREE_RECADRAGE)
 			angle_ref += ecart_recadrage * (smoothstep(0.0, DUREE_RECADRAGE, recadrage) - fait)
+			# un club qui bouge pendant le recadrage le decalait : son zero suit le
+			# joueur jusqu'au bout, il repart de sa position du moment
+			yaw_ref = geste.yaw
 		angle = angle_ref
 		if vu:
 			angle += deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE

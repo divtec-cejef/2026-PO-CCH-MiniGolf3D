@@ -68,12 +68,32 @@ func tester() -> void:
 	verifier("club muet : liaison rouge", liste.get_child(4).get_node("%Liaison").text == "Muet")
 	verifier("club en ligne", liste.get_child(0).get_node("%Liaison").text == "En ligne")
 
-	liste.get_child(2).get_node("%Activer").pressed.emit()
+	liste.get_child(2).pressed.emit()
 	recus = await ecouter(0.3)
-	verifier("Activer 3e ligne : club 10.0.0.3", a_recu(recus, "club 10.0.0.3"))
+	verifier("clic sur la 3e ligne : club 10.0.0.3", a_recu(recus, "club 10.0.0.3"))
 	bouton("recentrer").pressed.emit()
 	recus = await ecouter(0.3)
 	verifier("recentrer envoye", a_recu(recus, "recentrer"))
+
+	var auto: CheckButton = panel.get_node("%Auto")
+	verifier("en jeu : recentrer actif", not bouton("recentrer").disabled)
+	verifier("club impose : interrupteur auto coupe", not auto.button_pressed)
+	var libre := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4,
+		"actif": "", "suivi": "10.0.0.1", "clubs": clubs})
+	jeu.put_packet(libre.to_utf8_buffer())
+	await ecouter(0.3)
+	verifier("mode auto : interrupteur allume", auto.button_pressed)
+	auto.button_pressed = false
+	recus = await ecouter(0.3)
+	verifier("interrupteur coupe : club 10.0.0.1 impose", a_recu(recus, "club 10.0.0.1"))
+	auto.button_pressed = true
+	recus = await ecouter(0.3)
+	verifier("interrupteur auto : club vide recu", a_recu(recus, "club"))
+
+	var menu := JSON.stringify({"scene": "menu", "actif": "", "suivi": "", "clubs": clubs})
+	jeu.put_packet(menu.to_utf8_buffer())
+	await ecouter(0.3)
+	verifier("au menu : recentrer grise", bouton("recentrer").disabled)
 
 	# plus d'etat : le bandeau revient, et le panel continue de saluer le jeu
 	recus = await ecouter(2.6)
