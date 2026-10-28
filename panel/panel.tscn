@@ -100,126 +100,169 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "MiniGolf 3D · poste admin"
 
-[node name="Corps" type="HBoxContainer" parent="Marges/Colonne"]
+[node name="Onglets" type="TabContainer" parent="Marges/Colonne"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="Commandes" type="HBoxContainer" parent="Marges/Colonne/Onglets"]
+layout_mode = 2
+metadata/_tab_index = 0
 size_flags_vertical = 3
 theme_override_constants/separation = 28
 
-[node name="Gauche" type="VBoxContainer" parent="Marges/Colonne/Corps"]
+[node name="Gauche" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_stretch_ratio = 2.0
 theme_override_constants/separation = 10
 
-[node name="TitreClubs" type="Label" parent="Marges/Colonne/Corps/Gauche"]
+[node name="TitreClubs" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 text = "Capteurs"
 
-[node name="RangeeAuto" type="HBoxContainer" parent="Marges/Colonne/Corps/Gauche"]
+[node name="RangeeAuto" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Auto" type="CheckButton" parent="Marges/Colonne/Corps/Gauche/RangeeAuto"]
+[node name="Auto" type="CheckButton" parent="Marges/Colonne/Onglets/Commandes/Gauche/RangeeAuto"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Automatique"
 
-[node name="AideAuto" type="Label" parent="Marges/Colonne/Corps/Gauche/RangeeAuto"]
+[node name="AideAuto" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/RangeeAuto"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Le capteur qu'on lève prend la main"
 
-[node name="Entete" type="HBoxContainer" parent="Marges/Colonne/Corps/Gauche"]
+[node name="Entete" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Club" type="Label" parent="Marges/Colonne/Corps/Gauche/Entete"]
+[node name="Club" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Entete"]
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Capteur"
 
-[node name="Batterie" type="Label" parent="Marges/Colonne/Corps/Gauche/Entete"]
+[node name="Batterie" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Entete"]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Batterie"
 
-[node name="Liaison" type="Label" parent="Marges/Colonne/Corps/Gauche/Entete"]
+[node name="Liaison" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Entete"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Liaison"
 
-[node name="Posture" type="Label" parent="Marges/Colonne/Corps/Gauche/Entete"]
+[node name="Posture" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Entete"]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Posture"
 
-[node name="Clubs" type="VBoxContainer" parent="Marges/Colonne/Corps/Gauche"]
+[node name="Clubs" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="AideClubs" type="Label" parent="Marges/Colonne/Corps/Gauche"]
+[node name="AideClubs" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Clic sur un capteur : lui seul joue, l'automatique se coupe"
 
-[node name="Droite" type="VBoxContainer" parent="Marges/Colonne/Corps"]
+[node name="Bas" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+
+[node name="BlocJournal" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitreJournal" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocJournal"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+theme_override_font_sizes/font_size = 20
+text = "Journal"
+
+[node name="Journal" type="RichTextLabel" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocJournal"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+scroll_following = true
+
+[node name="Cadre" type="AspectRatioContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas"]
+custom_minimum_size = Vector2(448, 252)
+layout_mode = 2
+size_flags_horizontal = 3
+ratio = 1.7778
+alignment_horizontal = 2
+alignment_vertical = 2
+
+[node name="Apercu" type="TextureRect" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/Cadre"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Droite" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes"]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
 
-[node name="BlocTrou" type="VBoxContainer" parent="Marges/Colonne/Corps/Droite"]
+[node name="BlocTrou" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="TitreTrou" type="Label" parent="Marges/Colonne/Corps/Droite/BlocTrou"]
+[node name="TitreTrou" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Trou en cours"
 
-[node name="Recentrer" type="Button" parent="Marges/Colonne/Corps/Droite/BlocTrou" groups=["ordres"]]
+[node name="Recentrer" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Redresser la caméra du joueur vers le trou"
 metadata/ordre = "recentrer"
 
-[node name="AideRecentrer" type="Label" parent="Marges/Colonne/Corps/Droite/BlocTrou"]
+[node name="AideRecentrer" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Remet la flèche face au trou (balle arrêtée)"
 autowrap_mode = 3
 
-[node name="Depart" type="Button" parent="Marges/Colonne/Corps/Droite/BlocTrou" groups=["ordres"]]
+[node name="Depart" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Replacer la balle au départ"
 metadata/ordre = "depart"
 
-[node name="AideDepart" type="Label" parent="Marges/Colonne/Corps/Droite/BlocTrou"]
+[node name="AideDepart" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Les coups déjà joués restent comptés"
 autowrap_mode = 3
 
-[node name="Main" type="HBoxContainer" parent="Marges/Colonne/Corps/Droite/BlocTrou"]
+[node name="Main" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Droitier" type="Button" parent="Marges/Colonne/Corps/Droite/BlocTrou/Main" groups=["ordres"]]
+[node name="Droitier" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou/Main" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -231,7 +274,7 @@ vertical_icon_alignment = 0
 expand_icon = true
 metadata/ordre = "main droite"
 
-[node name="Gaucher" type="Button" parent="Marges/Colonne/Corps/Droite/BlocTrou/Main" groups=["ordres"]]
+[node name="Gaucher" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou/Main" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -243,7 +286,7 @@ vertical_icon_alignment = 0
 expand_icon = true
 metadata/ordre = "main gauche"
 
-[node name="AideMain" type="Label" parent="Marges/Colonne/Corps/Droite/BlocTrou"]
+[node name="AideMain" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocTrou"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
@@ -251,99 +294,142 @@ theme_override_font_sizes/font_size = 17
 text = "Le joueur peut aussi changer en jeu"
 autowrap_mode = 3
 
-[node name="BlocClub" type="VBoxContainer" parent="Marges/Colonne/Corps/Droite"]
+[node name="BlocClub" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="TitreClub" type="Label" parent="Marges/Colonne/Corps/Droite/BlocClub"]
+[node name="TitreClub" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocClub"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Capteur actif"
 
-[node name="Calib" type="Button" parent="Marges/Colonne/Corps/Droite/BlocClub" groups=["ordres"]]
+[node name="Calib" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocClub" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Recalibrer le capteur actif"
 metadata/ordre = "calib"
 
-[node name="AideCalib" type="Label" parent="Marges/Colonne/Corps/Droite/BlocClub"]
+[node name="AideCalib" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocClub"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Le joueur le tient en position de jeu, immobile pendant 5 s"
 autowrap_mode = 3
 
-[node name="BlocParcours" type="VBoxContainer" parent="Marges/Colonne/Corps/Droite"]
+[node name="BlocParcours" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="TitreParcours" type="Label" parent="Marges/Colonne/Corps/Droite/BlocParcours"]
+[node name="TitreParcours" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Parcours"
 
-[node name="LabelMap" type="Label" parent="Marges/Colonne/Corps/Droite/BlocParcours"]
+[node name="LabelMap" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
 layout_mode = 2
 text = "Aller à la map"
 
-[node name="Maps" type="HBoxContainer" parent="Marges/Colonne/Corps/Droite/BlocParcours"]
+[node name="Maps" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Map1" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours/Maps" groups=["ordres"]]
+[node name="Map1" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours/Maps" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "1"
 metadata/ordre = "map 1"
 
-[node name="Map2" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours/Maps" groups=["ordres"]]
+[node name="Map2" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours/Maps" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "2"
 metadata/ordre = "map 2"
 
-[node name="Map3" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours/Maps" groups=["ordres"]]
+[node name="Map3" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours/Maps" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "3"
 metadata/ordre = "map 3"
 
-[node name="Map4" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours/Maps" groups=["ordres"]]
+[node name="Map4" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours/Maps" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "4"
 metadata/ordre = "map 4"
 
-[node name="Map5" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours/Maps" groups=["ordres"]]
+[node name="Map5" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours/Maps" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "5"
 metadata/ordre = "map 5"
 
-[node name="AideMap" type="Label" parent="Marges/Colonne/Corps/Droite/BlocParcours"]
+[node name="AideMap" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Charge la map dans la partie en cours"
 autowrap_mode = 3
 
-[node name="Nouvelle" type="Button" parent="Marges/Colonne/Corps/Droite/BlocParcours" groups=["ordres"]]
+[node name="Nouvelle" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours" groups=["ordres"]]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Nouvelle partie"
 metadata/ordre = "nouvelle"
 
-[node name="AideNouvelle" type="Label" parent="Marges/Colonne/Corps/Droite/BlocParcours"]
+[node name="AideNouvelle" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Retour à la map 1, score à 0"
 autowrap_mode = 3
+
+[node name="Live" type="Control" parent="Marges/Colonne/Onglets"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="Image" type="TextureRect" parent="Marges/Colonne/Onglets/Live"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Attente" type="Label" parent="Marges/Colonne/Onglets/Live"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+text = "En attente de l'image…"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Debit" type="Label" parent="Marges/Colonne/Onglets/Live"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -140.0
+offset_bottom = 30.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 2
 
 [node name="Etat" type="HBoxContainer" parent="Marges/Colonne"]
 layout_mode = 2
@@ -364,15 +450,3 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 22
 text = "Au menu, pas de partie"
 horizontal_alignment = 2
-
-[node name="TitreJournal" type="Label" parent="Marges/Colonne"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
-theme_override_font_sizes/font_size = 20
-text = "Journal"
-
-[node name="Journal" type="RichTextLabel" parent="Marges/Colonne"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 100)
-layout_mode = 2
-scroll_following = true

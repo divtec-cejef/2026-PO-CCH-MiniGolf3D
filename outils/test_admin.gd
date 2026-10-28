@@ -125,6 +125,15 @@ func tester() -> void:
 	await create_timer(0.2).timeout
 	verifier("ordres main malformes ignores", Partie.gaucher)
 
+	# sans RenderingDevice (headless) le live ne fait rien, sans erreur
+	dire("live on")
+	dire("live")
+	dire("live off")
+	lire_etat()
+	dire("salut")
+	await create_timer(0.6).timeout
+	verifier("ordres live ignores en headless : etat toujours envoye", lire_etat() is Dictionary)
+
 	dire("map 2")
 	await create_timer(0.2).timeout
 	verifier("map 2 : index 1", jeu.index == 1)

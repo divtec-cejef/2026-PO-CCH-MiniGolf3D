@@ -27,6 +27,10 @@ var _main_attente := ""
 var _lignes := {}
 var _muets := {}
 var _remplissages := {}
+var _ping := 0.0
+var _texture: ImageTexture
+var _images := 0
+var _chrono := 0.0
 
 @onready var bandeau: Label = %Bandeau
 @onready var liaison: Label = %Liaison
@@ -35,6 +39,10 @@ var _remplissages := {}
 @onready var partie: Label = %Partie
 @onready var aide_main: Label = %AideMain
 @onready var journal: RichTextLabel = %Journal
+@onready var vue: TextureRect = %Image
+@onready var attente: Label = %Attente
+@onready var debit: Label = %Debit
+@onready var apercu: TextureRect = %Apercu
 
 
 func _ready() -> void:
@@ -56,12 +64,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	while _socket.get_available_packet_count() > 0:
-		var texte := _socket.get_packet().get_string_from_utf8()
-		_lire(texte, _socket.get_packet_ip())
+		var paquet := _socket.get_packet()
+		# FF D8 = debut d'un JPEG, le reste est l'etat en JSON
+		if paquet.size() > 2 and paquet[0] == 0xFF and paquet[1] == 0xD8:
+			_image(paquet)
+		else:
+			_lire(paquet.get_string_from_utf8(), _socket.get_packet_ip())
 
 	var perdu := Time.get_ticks_msec() - _dernier > SILENCE
 	if perdu and not _jeu_ip.is_empty():
 		_noter("Jeu injoignable")
+		# une image figee ferait croire que le jeu tourne encore
+		_vider()
 		# s'il revient sur une autre adresse, on le recherche en broadcast
 		_jeu_ip = ""
 	bandeau.visible = perdu
@@ -74,6 +88,38 @@ func _process(delta: float) -> void:
 	if _salut <= 0.0:
 		_salut = 1.0 if _jeu_ip.is_empty() else 2.0
 		_saluer()
+
+	_ping -= delta
+	if _ping <= 0.0:
+		_ping = 1.0
+		# l'apercu des Commandes est toujours visible : le live tourne tant que le jeu repond
+		if not _jeu_ip.is_empty():
+			_envoyer_a(_jeu_ip, "live on")
+	_chrono += delta
+	if _chrono >= 1.0:
+		debit.text = "%d img/s" % roundi(_images / _chrono) if _images > 0 else ""
+		_images = 0
+		_chrono = 0.0
+
+
+func _vider() -> void:
+	_texture = null
+	vue.texture = null
+	apercu.texture = null
+	attente.show()
+
+
+func _image(jpg: PackedByteArray) -> void:
+	var image := Image.new()
+	image.load_jpg_from_buffer(jpg)
+	if _texture == null:
+		_texture = ImageTexture.create_from_image(image)
+		vue.texture = _texture
+		apercu.texture = _texture
+		attente.hide()
+	else:
+		_texture.update(image)
+	_images += 1
 
 
 func _saluer() -> void:
