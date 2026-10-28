@@ -194,6 +194,7 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 	var instant := int(champs[14])
 	if instant < 0 or sequence < 0 or session.length() != 16:
 		return
+	MonitorBus.mesure_club.emit(adresse, champs)
 	var debout := Vector2(float(champs[11]), float(champs[12])).length() > DEBOUT
 	fiches[adresse] = {"batt": int(champs[7]), "vu": Time.get_ticks_msec(),
 		"debout": debout, "etat": int(champs[5])}
