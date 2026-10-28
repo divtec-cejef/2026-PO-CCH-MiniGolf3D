@@ -8,6 +8,7 @@ var _socket := PacketPeerUDP.new()
 var _panel_ip := ""
 var _panel_port := 0
 var _envoi := 0.0
+var _main_voulue := ""
 
 
 func _ready() -> void:
@@ -25,6 +26,7 @@ func _process(delta: float) -> void:
 		_panel_port = _socket.get_packet_port()
 		obeir(ordre)
 
+	_appliquer_main()
 	_envoi -= delta
 	if _envoi > 0.0 or _panel_ip.is_empty():
 		return
@@ -41,6 +43,22 @@ func jeu_courant() -> Node:
 	return null
 
 
+# l'ordre attend que la balle soit arretee : _changer_main refuse tant qu'elle roule.
+# Partie.gaucher est inverse a l'affichage (montage du stick, cf menu/choix_main.gd) :
+# le panel parle comme le joueur, "main droite" = bouton Droitier du jeu.
+func _appliquer_main() -> void:
+	if _main_voulue.is_empty():
+		return
+	var gaucher := _main_voulue == "droite"
+	var jeu := jeu_courant()
+	if jeu == null:
+		Partie.gaucher = gaucher
+	elif Partie.gaucher != gaucher:
+		jeu._changer_main()
+	if Partie.gaucher == gaucher:
+		_main_voulue = ""
+
+
 func etat() -> Dictionary:
 	var capteur := Clubs.capteur
 	var maintenant := Time.get_ticks_msec()
@@ -50,7 +68,8 @@ func etat() -> Dictionary:
 		clubs.append({"ip": ip, "batt": f.batt, "age": maintenant - f.vu,
 			"debout": f.debout, "etat": f.etat})
 	var res := {"scene": "menu", "actif": capteur.club_choisi,
-		"suivi": capteur._adresse, "clubs": clubs}
+		"suivi": capteur._adresse, "clubs": clubs,
+		"gaucher": not Partie.gaucher, "main_attente": _main_voulue}
 	var jeu := jeu_courant()
 	if jeu:
 		res.scene = "jeu"
@@ -87,6 +106,9 @@ func obeir(texte: String) -> void:
 				var n := int(mots[1])
 				if n >= 1 and n <= jeu.MAPS.size():
 					jeu.charger(n - 1)
+		"main":
+			if mots.size() > 1 and mots[1] in ["gauche", "droite"]:
+				_main_voulue = mots[1]
 		"depart":
 			# le trou fini attend deja son timer pour passer a la suite
 			if jeu and not jeu.trou_fait:

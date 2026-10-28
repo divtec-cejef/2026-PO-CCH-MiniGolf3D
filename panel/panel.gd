@@ -12,6 +12,7 @@ const ORANGE := Color(1, 0.65, 0.2)
 const ROUGE := Color(0.95, 0.35, 0.35)
 const FOND := Color(0.17, 0.18, 0.2)
 const FOND_ACTIF := Color(0.14, 0.4, 0.22)
+const GRIS := Color(0.6, 0.63, 0.68)
 
 var _socket := PacketPeerUDP.new()
 var _jeu_ip := ""
@@ -21,6 +22,8 @@ var _actif := ""
 var _suivi := ""
 var _scene := ""
 var _perdu := true
+var _gaucher := false
+var _main_attente := ""
 var _lignes := {}
 var _muets := {}
 var _remplissages := {}
@@ -30,6 +33,7 @@ var _remplissages := {}
 @onready var auto: CheckButton = %Auto
 @onready var clubs: VBoxContainer = %Clubs
 @onready var partie: Label = %Partie
+@onready var aide_main: Label = %AideMain
 @onready var journal: RichTextLabel = %Journal
 
 
@@ -118,7 +122,7 @@ func _maj_etat() -> void:
 		var ordre: String = b.get_meta("ordre")
 		if ordre == "calib":
 			b.disabled = _perdu or _suivi.is_empty()
-		elif ordre == "nouvelle":
+		elif ordre == "nouvelle" or ordre.begins_with("main "):
 			b.disabled = _perdu
 		else:
 			b.disabled = not en_jeu
@@ -133,6 +137,24 @@ func _marquer_map(map: int) -> void:
 			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
 		else:
 			b.remove_theme_stylebox_override("normal")
+
+
+func _marquer_main() -> void:
+	for b in get_tree().get_nodes_in_group("ordres"):
+		var ordre: String = b.get_meta("ordre")
+		if not ordre.begins_with("main "):
+			continue
+		if (ordre == "main gauche") == _gaucher:
+			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
+		else:
+			b.remove_theme_stylebox_override("normal")
+	if _main_attente.is_empty():
+		aide_main.text = "Le joueur peut aussi changer en jeu"
+		aide_main.add_theme_color_override("font_color", GRIS)
+	else:
+		var main := "gaucher" if _main_attente == "gauche" else "droitier"
+		aide_main.text = "Passe en %s dès que la balle s'arrête" % main
+		aide_main.add_theme_color_override("font_color", ORANGE)
 
 
 func _noter(texte: String) -> void:
@@ -165,6 +187,16 @@ func _lire(texte: String, ip: String) -> void:
 	else:
 		partie.text = "Au menu, pas de partie"
 		_marquer_map(-1)
+
+	var gaucher := bool(etat.get("gaucher", false))
+	if gaucher != _gaucher:
+		_noter("Main : " + ("gaucher" if gaucher else "droitier"))
+		_gaucher = gaucher
+	var attente := str(etat.get("main_attente", ""))
+	if not attente.is_empty() and attente != _main_attente:
+		_noter("Main %s en attente (balle en mouvement)" % attente)
+	_main_attente = attente
+	_marquer_main()
 
 	var vus := {}
 	for c in etat.clubs:
