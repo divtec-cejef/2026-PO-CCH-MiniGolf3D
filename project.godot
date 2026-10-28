@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 Sons="*uid://dbco5lpjcx35x"
 Clubs="*res://jeu/clubs.gd"
 Admin="*res://jeu/admin.gd"
+MonitorBus="*res://monitoring/monitor_bus.gd"
 
 [physics]
 
@@ -29,3 +30,4 @@ common/physics_ticks_per_second=120
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+
