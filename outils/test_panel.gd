@@ -131,6 +131,21 @@ func tester() -> void:
 	verifier("image JPEG : attente cachee", not panel.get_node("%Attente").visible)
 	verifier("image JPEG : couleurs justes", vue.texture.get_image().get_pixel(400, 200).r > 0.9)
 	verifier("image JPEG : etat intact", not panel.get_node("%Bandeau").visible)
+
+	var bleue := Image.create(854, 480, false, Image.FORMAT_RGB8)
+	bleue.fill(Color.BLUE)
+	# sans rendu, update() ne change pas la texture : on repart de zero pour lire la derniere image
+	panel._texture = null
+	panel._chrono = 0.0
+	panel._images = 0
+	for i in 5:
+		jeu.put_packet(rouge.save_jpg_to_buffer(0.7))
+	jeu.put_packet(bleue.save_jpg_to_buffer(0.7))
+	jeu.put_packet(menu.to_utf8_buffer())
+	await process_frame
+	await process_frame
+	verifier("rafale d'images : un seul decodage par frame", panel._images == 1)
+	verifier("rafale d'images : la plus recente affichee", vue.texture.get_image().get_pixel(400, 200).b > 0.9)
 	panel.get_node("%Onglets").current_tab = 1
 	jeu.put_packet(menu.to_utf8_buffer())
 	recus = await ecouter(1.2)
