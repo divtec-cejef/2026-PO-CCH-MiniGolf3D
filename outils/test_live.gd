@@ -67,4 +67,18 @@ func tester() -> void:
 
 	recus = await images(1.5, true)
 	verifier("live on apres un arret : les images reviennent", recus.size() > 0)
+
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_MINIMIZED)
+	await create_timer(0.5).timeout
+	await images(0.5, true)
+	var avant := await images(1.5, true)
+	verifier("fenetre reduite : les images continuent", avant.size() >= 10)
+	jeu.charger(2)
+	await images(1.0, true)
+	var apres := await images(1.5, true)
+	verifier("fenetre reduite : l'image suit le jeu", apres.size() > 0 and avant.size() > 0 and apres[apres.size() - 1] != avant[avant.size() - 1])
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	await create_timer(0.5).timeout
+	recus = await images(1.0, true)
+	verifier("fenetre restauree : les images continuent", recus.size() > 0)
 	quit(1 if echecs else 0)
