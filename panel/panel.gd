@@ -63,13 +63,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	var jpg := PackedByteArray()
 	while _socket.get_available_packet_count() > 0:
 		var paquet := _socket.get_packet()
 		# FF D8 = debut d'un JPEG, le reste est l'etat en JSON
 		if paquet.size() > 2 and paquet[0] == 0xFF and paquet[1] == 0xD8:
-			_image(paquet)
+			jpg = paquet
 		else:
 			_lire(paquet.get_string_from_utf8(), _socket.get_packet_ip())
+	# sur un PC lent, decoder chaque image ne laisse plus finir la frame : le panel se fige
+	if not jpg.is_empty():
+		_image(jpg)
 
 	var perdu := Time.get_ticks_msec() - _dernier > SILENCE
 	if perdu and not _jeu_ip.is_empty():
