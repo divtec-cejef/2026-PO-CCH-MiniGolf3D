@@ -92,7 +92,7 @@ func _lancer(map: int) -> void:
 	panneau_jouer.visible = false
 	choix_main.parcours.text = "Grand Prix · 5 parcours" if map == -1 else "Parcours %d" % (map + 1)
 	choix_main.visible = true
-	choix_main.gauche.grab_focus()
+	choix_main.droite.grab_focus()
 
 
 func _choisir_main(gauche: bool) -> void:
