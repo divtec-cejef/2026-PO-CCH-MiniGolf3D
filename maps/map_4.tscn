@@ -53,22 +53,22 @@ albedo_color = Color(0.4, 0.26, 0.15, 1)
 size = Vector3(0.2, 0.9, 6.74)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5"]
-size = Vector3(0.2, 0.9, 5.77)
+size = Vector3(0.2, 0.9, 5.62)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6"]
-size = Vector3(0.2, 0.9, 5.32)
+size = Vector3(0.2, 0.9, 5.12)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7"]
-size = Vector3(0.2, 0.9, 4.27)
+size = Vector3(0.2, 0.9, 4.12)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8"]
-size = Vector3(0.2, 0.9, 4.35)
+size = Vector3(0.2, 0.9, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_9"]
 size = Vector3(0.2, 0.9, 5.24)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_10"]
-size = Vector3(0.2, 0.9, 5.77)
+size = Vector3(0.2, 0.9, 5.62)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_11"]
 size = Vector3(0.2, 0.9, 6.74)
@@ -250,6 +250,8 @@ sky = SubResource("Sky_1")
 tonemap_mode = 2
 
 [node name="Map4" type="Node3D"]
+metadata/par = 4
+metadata/nom = "Le zigzag"
 
 [node name="Terrain" type="CSGCombiner3D" parent="."]
 use_collision = true
@@ -511,19 +513,19 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.1, -0.05, -3.75)
 shape = SubResource("BoxShape3D_4")
 
 [node name="Forme2" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.1, -0.05, -3.265)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.1, -0.05, -3.19)
 shape = SubResource("BoxShape3D_5")
 
 [node name="Forme3" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 0.772, -0.05, -10.204)
+transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 0.692, -0.05, -10.144)
 shape = SubResource("BoxShape3D_6")
 
 [node name="Forme4" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 3.648, -0.05, -7.111)
+transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 3.708, -0.05, -7.156)
 shape = SubResource("BoxShape3D_7")
 
 [node name="Forme5" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 4.32, -0.05, -12.865)
+transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 4.34, -0.05, -12.88)
 shape = SubResource("BoxShape3D_8")
 
 [node name="Forme6" type="CollisionShape3D" parent="Murs"]
@@ -531,7 +533,7 @@ transform = Transform3D(-0.6, 0, 0.8, 0, 1, 0, -0.8, 0, -0.6, 7.26, -0.05, -9.82
 shape = SubResource("BoxShape3D_9")
 
 [node name="Forme7" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.9, -0.05, -16.735)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.9, -0.05, -16.81)
 shape = SubResource("BoxShape3D_10")
 
 [node name="Forme8" type="CollisionShape3D" parent="Murs"]

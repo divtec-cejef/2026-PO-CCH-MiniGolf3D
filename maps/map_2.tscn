@@ -38,19 +38,19 @@ bounce = 0.6
 albedo_color = Color(0.4, 0.26, 0.15, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3"]
-size = Vector3(0.2, 0.9, 9.9502)
+size = Vector3(0.2, 0.9, 9.7916)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(0.2, 0.9, 10.74)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_5"]
-size = Vector3(0.2, 0.9, 4.3172)
+size = Vector3(0.2, 0.9, 4)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6"]
 size = Vector3(0.2, 0.9, 5.8969)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7"]
-size = Vector3(0.2, 0.9, 5.4502)
+size = Vector3(0.2, 0.9, 5.2916)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_8"]
 size = Vector3(0.2, 0.9, 6.24)
@@ -226,6 +226,8 @@ sky = SubResource("Sky_1")
 tonemap_mode = 2
 
 [node name="Map2" type="Node3D"]
+metadata/par = 3
+metadata/nom = "Le virage au sable"
 
 [node name="Terrain" type="CSGCombiner3D" parent="."]
 use_collision = true
@@ -416,7 +418,7 @@ size = Vector3(4.02, 1, 6.02)
 material = SubResource("StandardMaterial3D_bois")
 
 [node name="Forme1" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.1, -0.05, -5.3551)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.1, -0.05, -5.2758)
 shape = SubResource("BoxShape3D_3")
 
 [node name="Forme2" type="CollisionShape3D" parent="Murs"]
@@ -432,7 +434,7 @@ transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -0.515
 shape = SubResource("BoxShape3D_6")
 
 [node name="Forme5" type="CollisionShape3D" parent="Murs"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.3949, -0.05, -12.9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -7.4742, -0.05, -12.9)
 shape = SubResource("BoxShape3D_7")
 
 [node name="Forme6" type="CollisionShape3D" parent="Murs"]

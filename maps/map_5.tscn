@@ -211,6 +211,8 @@ sky = SubResource("Sky_1")
 tonemap_mode = 2
 
 [node name="Map5" type="Node3D"]
+metadata/par = 4
+metadata/nom = "L'île finale"
 
 [node name="Terrain" type="CSGCombiner3D" parent="."]
 use_collision = true
