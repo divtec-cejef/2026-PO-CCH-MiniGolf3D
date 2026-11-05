@@ -1,15 +1,16 @@
-[gd_scene load_steps=63 format=3]
+[gd_scene format=3 uid="uid://c6shmedvm13sl"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vert"]
 albedo_color = Color(0.24, 0.55, 0.28, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cratere"]
+albedo_color = Color(0.17, 0.4, 0.21, 1)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fond_eau"]
 albedo_color = Color(0.1, 0.25, 0.45, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eau"]
-transparency = 1
-albedo_color = Color(0.15, 0.45, 0.85, 0.55)
-roughness = 0.15
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombre"]
+albedo_color = Color(0.12, 0.12, 0.12, 1)
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
 height = 0.3
@@ -27,11 +28,10 @@ radius = 1.1
 height = 0.3
 radius = 0.7
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cratere"]
-albedo_color = Color(0.17, 0.4, 0.21, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombre"]
-albedo_color = Color(0.12, 0.12, 0.12, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eau"]
+transparency = 1
+albedo_color = Color(0.15, 0.45, 0.85, 0.55)
+roughness = 0.15
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_5"]
 height = 0.2
@@ -174,17 +174,17 @@ size = Vector3(0.2, 0.9, 0.6204)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_prairie"]
 albedo_color = Color(0.3, 0.42, 0.23, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roche"]
+albedo_color = Color(0.45, 0.45, 0.48, 1)
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tronc"]
 albedo_color = Color(0.34, 0.22, 0.12, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sapin"]
-albedo_color = Color(0.13, 0.38, 0.17, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_feuillage"]
 albedo_color = Color(0.2, 0.5, 0.2, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_roche"]
-albedo_color = Color(0.45, 0.45, 0.48, 1)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sapin"]
+albedo_color = Color(0.13, 0.38, 0.17, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_buisson"]
 albedo_color = Color(0.18, 0.44, 0.19, 1)
@@ -203,31 +203,33 @@ background_mode = 2
 sky = SubResource("Sky_1")
 tonemap_mode = 2
 
-[node name="Map3" type="Node3D"]
+[node name="Map3" type="Node3D" unique_id=637302950]
+metadata/par = 3
+metadata/nom = "Le pont"
 
-[node name="Terrain" type="CSGCombiner3D" parent="."]
+[node name="Terrain" type="CSGCombiner3D" parent="." unique_id=138129650]
 use_collision = true
 
-[node name="Sol1" type="CSGCylinder3D" parent="Terrain"]
+[node name="Sol1" type="CSGCylinder3D" parent="Terrain" unique_id=430086359]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -0.5)
 radius = 3.01
 height = 0.5
 sides = 48
 material = SubResource("StandardMaterial3D_vert")
 
-[node name="Sol2" type="CSGCylinder3D" parent="Terrain"]
+[node name="Sol2" type="CSGCylinder3D" parent="Terrain" unique_id=513904894]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -21)
 radius = 3.01
 height = 0.5
 sides = 48
 material = SubResource("StandardMaterial3D_vert")
 
-[node name="Sol3" type="CSGBox3D" parent="Terrain"]
+[node name="Sol3" type="CSGBox3D" parent="Terrain" unique_id=509092965]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.25, -10.75)
 size = Vector3(6.02, 0.5, 20.52)
 material = SubResource("StandardMaterial3D_vert")
 
-[node name="Cratere1" type="CSGSphere3D" parent="Terrain"]
+[node name="Cratere1" type="CSGSphere3D" parent="Terrain" unique_id=2076588315]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 2.25, -17.2)
 operation = 2
 radius = 2.55
@@ -235,7 +237,7 @@ radial_segments = 32
 rings = 16
 material = SubResource("StandardMaterial3D_cratere")
 
-[node name="CreuxEau1" type="CSGCylinder3D" parent="Terrain"]
+[node name="CreuxEau1" type="CSGCylinder3D" parent="Terrain" unique_id=872910668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.2, -10.3)
 operation = 2
 radius = 1.4
@@ -243,7 +245,7 @@ height = 0.7
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="CreuxEau2" type="CSGCylinder3D" parent="Terrain"]
+[node name="CreuxEau2" type="CSGCylinder3D" parent="Terrain" unique_id=1892426228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, -0.2, -11.8)
 operation = 2
 radius = 1.28
@@ -251,7 +253,7 @@ height = 0.7
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="CreuxEau3" type="CSGCylinder3D" parent="Terrain"]
+[node name="CreuxEau3" type="CSGCylinder3D" parent="Terrain" unique_id=805804482]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.2, -13.2)
 operation = 2
 radius = 1.2
@@ -259,7 +261,7 @@ height = 0.7
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="CreuxEau4" type="CSGCylinder3D" parent="Terrain"]
+[node name="CreuxEau4" type="CSGCylinder3D" parent="Terrain" unique_id=1072538261]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.2, -11.5)
 operation = 2
 radius = 0.8
@@ -267,35 +269,35 @@ height = 0.7
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="FondEau1" type="CSGCylinder3D" parent="Terrain"]
+[node name="FondEau1" type="CSGCylinder3D" parent="Terrain" unique_id=2125876134]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.425, -10.3)
 radius = 1.42
 height = 0.15
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="FondEau2" type="CSGCylinder3D" parent="Terrain"]
+[node name="FondEau2" type="CSGCylinder3D" parent="Terrain" unique_id=466821499]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, -0.425, -11.8)
 radius = 1.3
 height = 0.15
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="FondEau3" type="CSGCylinder3D" parent="Terrain"]
+[node name="FondEau3" type="CSGCylinder3D" parent="Terrain" unique_id=1702978585]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.425, -13.2)
 radius = 1.22
 height = 0.15
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="FondEau4" type="CSGCylinder3D" parent="Terrain"]
+[node name="FondEau4" type="CSGCylinder3D" parent="Terrain" unique_id=1185192812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.425, -11.5)
 radius = 0.82
 height = 0.15
 sides = 28
 material = SubResource("StandardMaterial3D_fond_eau")
 
-[node name="Creux" type="CSGCylinder3D" parent="Terrain"]
+[node name="Creux" type="CSGCylinder3D" parent="Terrain" unique_id=382734300]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -20)
 operation = 2
 radius = 0.42
@@ -303,310 +305,309 @@ height = 0.6
 sides = 24
 material = SubResource("StandardMaterial3D_sombre")
 
-[node name="ZoneEau1" type="Area3D" parent="." groups=["eau"]]
+[node name="ZoneEau1" type="Area3D" parent="." unique_id=122755259 groups=["eau"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 
-[node name="SurfaceEau1_1" type="CSGCylinder3D" parent="."]
+[node name="Forme1" type="CollisionShape3D" parent="ZoneEau1" unique_id=1860123760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -10.3)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="Forme2" type="CollisionShape3D" parent="ZoneEau1" unique_id=493102655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -11.8)
+shape = SubResource("CylinderShape3D_2")
+
+[node name="Forme3" type="CollisionShape3D" parent="ZoneEau1" unique_id=124095899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, -13.2)
+shape = SubResource("CylinderShape3D_3")
+
+[node name="Forme4" type="CollisionShape3D" parent="ZoneEau1" unique_id=1930908493]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -11.5)
+shape = SubResource("CylinderShape3D_4")
+
+[node name="SurfaceEau1_1" type="CSGCylinder3D" parent="." unique_id=1820639061]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.2, -10.3)
 radius = 1.38
 height = 0.28
 sides = 28
 material = SubResource("StandardMaterial3D_eau")
 
-[node name="Forme1" type="CollisionShape3D" parent="ZoneEau1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, -10.3)
-shape = SubResource("CylinderShape3D_1")
-
-[node name="SurfaceEau1_2" type="CSGCylinder3D" parent="."]
+[node name="SurfaceEau1_2" type="CSGCylinder3D" parent="." unique_id=223302892]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, -0.2, -11.8)
 radius = 1.26
 height = 0.28
 sides = 28
 material = SubResource("StandardMaterial3D_eau")
 
-[node name="Forme2" type="CollisionShape3D" parent="ZoneEau1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, -11.8)
-shape = SubResource("CylinderShape3D_2")
-
-[node name="SurfaceEau1_3" type="CSGCylinder3D" parent="."]
+[node name="SurfaceEau1_3" type="CSGCylinder3D" parent="." unique_id=993855875]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, -0.2, -13.2)
 radius = 1.18
 height = 0.28
 sides = 28
 material = SubResource("StandardMaterial3D_eau")
 
-[node name="Forme3" type="CollisionShape3D" parent="ZoneEau1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0, -13.2)
-shape = SubResource("CylinderShape3D_3")
-
-[node name="SurfaceEau1_4" type="CSGCylinder3D" parent="."]
+[node name="SurfaceEau1_4" type="CSGCylinder3D" parent="." unique_id=1991823509]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, -0.2, -11.5)
 radius = 0.78
 height = 0.28
 sides = 28
 material = SubResource("StandardMaterial3D_eau")
 
-[node name="Forme4" type="CollisionShape3D" parent="ZoneEau1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -11.5)
-shape = SubResource("CylinderShape3D_4")
-
-[node name="ZoneTrou" type="Area3D" parent="." groups=["trou"]]
+[node name="ZoneTrou" type="Area3D" parent="." unique_id=942486331 groups=["trou"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -20)
 
-[node name="Forme" type="CollisionShape3D" parent="ZoneTrou"]
+[node name="Forme" type="CollisionShape3D" parent="ZoneTrou" unique_id=1047066423]
 shape = SubResource("CylinderShape3D_5")
 
-[node name="Drapeau" type="Node3D" parent="."]
+[node name="Drapeau" type="Node3D" parent="." unique_id=1266041337]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20)
 
-[node name="Mat" type="CSGCylinder3D" parent="Drapeau"]
+[node name="Mat" type="CSGCylinder3D" parent="Drapeau" unique_id=438812249]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 radius = 0.025
 height = 1.1
 material = SubResource("StandardMaterial3D_blanc")
 
-[node name="Fanion" type="CSGBox3D" parent="Drapeau"]
+[node name="Fanion" type="CSGBox3D" parent="Drapeau" unique_id=706172841]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19, 0.64, 0)
 size = Vector3(0.34, 0.2, 0.02)
 material = SubResource("StandardMaterial3D_rouge")
 
-[node name="Chemin" type="Path3D" parent="."]
+[node name="Chemin" type="Path3D" parent="." unique_id=1015252827]
 curve = SubResource("Curve3D_chemin")
 
-[node name="Murs" type="StaticBody3D" parent="."]
+[node name="Murs" type="StaticBody3D" parent="." unique_id=546192537]
 physics_material_override = SubResource("PhysicsMaterial_murs")
 
-[node name="MursVisuel" type="CSGCombiner3D" parent="Murs"]
+[node name="MursVisuel" type="CSGCombiner3D" parent="Murs" unique_id=801718366]
 
-[node name="Ext1" type="CSGCylinder3D" parent="Murs/MursVisuel"]
+[node name="Ext1" type="CSGCylinder3D" parent="Murs/MursVisuel" unique_id=970931845]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.5)
 radius = 3.21
 height = 0.9
 sides = 48
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Ext2" type="CSGCylinder3D" parent="Murs/MursVisuel"]
+[node name="Ext2" type="CSGCylinder3D" parent="Murs/MursVisuel" unique_id=1798764920]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -21)
 radius = 3.21
 height = 0.9
 sides = 48
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Ext3" type="CSGBox3D" parent="Murs/MursVisuel"]
+[node name="Ext3" type="CSGBox3D" parent="Murs/MursVisuel" unique_id=395319751]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.05, -10.75)
 size = Vector3(6.42, 0.9, 20.5)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Creuse4" type="CSGCylinder3D" parent="Murs/MursVisuel"]
+[node name="Creuse4" type="CSGCylinder3D" parent="Murs/MursVisuel" unique_id=176924797]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.5)
 operation = 2
 radius = 3.01
-height = 1
+height = 1.0
 sides = 48
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Creuse5" type="CSGCylinder3D" parent="Murs/MursVisuel"]
+[node name="Creuse5" type="CSGCylinder3D" parent="Murs/MursVisuel" unique_id=1094173004]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -21)
 operation = 2
 radius = 3.01
-height = 1
+height = 1.0
 sides = 48
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Creuse6" type="CSGBox3D" parent="Murs/MursVisuel"]
+[node name="Creuse6" type="CSGBox3D" parent="Murs/MursVisuel" unique_id=380915868]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.05, -10.75)
 operation = 2
 size = Vector3(6.02, 1, 20.52)
 material = SubResource("StandardMaterial3D_bois")
 
-[node name="Forme1" type="CollisionShape3D" parent="Murs"]
+[node name="Forme1" type="CollisionShape3D" parent="Murs" unique_id=1614240380]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.1, -0.05, -10.75)
 shape = SubResource("BoxShape3D_6")
 
-[node name="Forme2" type="CollisionShape3D" parent="Murs"]
+[node name="Forme2" type="CollisionShape3D" parent="Murs" unique_id=736877978]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.1, -0.05, -10.75)
 shape = SubResource("BoxShape3D_7")
 
-[node name="Forme3" type="CollisionShape3D" parent="Murs"]
+[node name="Forme3" type="CollisionShape3D" parent="Murs" unique_id=1364783592]
 transform = Transform3D(0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, 0.9962, -3.0882, -0.05, -0.2298)
 shape = SubResource("BoxShape3D_8")
 
-[node name="Forme4" type="CollisionShape3D" parent="Murs"]
+[node name="Forme4" type="CollisionShape3D" parent="Murs" unique_id=1570372382]
 transform = Transform3D(0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, 0.9659, -2.9944, -0.05, 0.3023)
 shape = SubResource("BoxShape3D_9")
 
-[node name="Forme5" type="CollisionShape3D" parent="Murs"]
+[node name="Forme5" type="CollisionShape3D" parent="Murs" unique_id=915848215]
 transform = Transform3D(0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, 0.9063, -2.8096, -0.05, 0.8101)
 shape = SubResource("BoxShape3D_10")
 
-[node name="Forme6" type="CollisionShape3D" parent="Murs"]
+[node name="Forme6" type="CollisionShape3D" parent="Murs" unique_id=295644662]
 transform = Transform3D(0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, 0.8192, -2.5394, -0.05, 1.2781)
 shape = SubResource("BoxShape3D_11")
 
-[node name="Forme7" type="CollisionShape3D" parent="Murs"]
+[node name="Forme7" type="CollisionShape3D" parent="Murs" unique_id=331488459]
 transform = Transform3D(0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, 0.7071, -2.192, -0.05, 1.692)
 shape = SubResource("BoxShape3D_12")
 
-[node name="Forme8" type="CollisionShape3D" parent="Murs"]
+[node name="Forme8" type="CollisionShape3D" parent="Murs" unique_id=74135382]
 transform = Transform3D(0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, 0.5736, -1.7781, -0.05, 2.0394)
 shape = SubResource("BoxShape3D_13")
 
-[node name="Forme9" type="CollisionShape3D" parent="Murs"]
+[node name="Forme9" type="CollisionShape3D" parent="Murs" unique_id=1394775978]
 transform = Transform3D(0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, 0.4226, -1.3101, -0.05, 2.3096)
 shape = SubResource("BoxShape3D_14")
 
-[node name="Forme10" type="CollisionShape3D" parent="Murs"]
+[node name="Forme10" type="CollisionShape3D" parent="Murs" unique_id=198382692]
 transform = Transform3D(0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, 0.2588, -0.8023, -0.05, 2.4944)
 shape = SubResource("BoxShape3D_15")
 
-[node name="Forme11" type="CollisionShape3D" parent="Murs"]
+[node name="Forme11" type="CollisionShape3D" parent="Murs" unique_id=2097332427]
 transform = Transform3D(0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, 0.0872, -0.2702, -0.05, 2.5882)
 shape = SubResource("BoxShape3D_16")
 
-[node name="Forme12" type="CollisionShape3D" parent="Murs"]
+[node name="Forme12" type="CollisionShape3D" parent="Murs" unique_id=1192222239]
 transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, 0.2702, -0.05, 2.5882)
 shape = SubResource("BoxShape3D_17")
 
-[node name="Forme13" type="CollisionShape3D" parent="Murs"]
+[node name="Forme13" type="CollisionShape3D" parent="Murs" unique_id=1059318345]
 transform = Transform3D(-0.2588, 0, 0.9659, 0, 1, 0, -0.9659, 0, -0.2588, 0.8023, -0.05, 2.4944)
 shape = SubResource("BoxShape3D_18")
 
-[node name="Forme14" type="CollisionShape3D" parent="Murs"]
+[node name="Forme14" type="CollisionShape3D" parent="Murs" unique_id=1206934740]
 transform = Transform3D(-0.4226, 0, 0.9063, 0, 1, 0, -0.9063, 0, -0.4226, 1.3101, -0.05, 2.3096)
 shape = SubResource("BoxShape3D_19")
 
-[node name="Forme15" type="CollisionShape3D" parent="Murs"]
+[node name="Forme15" type="CollisionShape3D" parent="Murs" unique_id=876658938]
 transform = Transform3D(-0.5736, 0, 0.8192, 0, 1, 0, -0.8192, 0, -0.5736, 1.7781, -0.05, 2.0394)
 shape = SubResource("BoxShape3D_20")
 
-[node name="Forme16" type="CollisionShape3D" parent="Murs"]
+[node name="Forme16" type="CollisionShape3D" parent="Murs" unique_id=67687742]
 transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, 2.192, -0.05, 1.692)
 shape = SubResource("BoxShape3D_21")
 
-[node name="Forme17" type="CollisionShape3D" parent="Murs"]
+[node name="Forme17" type="CollisionShape3D" parent="Murs" unique_id=865593851]
 transform = Transform3D(-0.8192, 0, 0.5736, 0, 1, 0, -0.5736, 0, -0.8192, 2.5394, -0.05, 1.2781)
 shape = SubResource("BoxShape3D_22")
 
-[node name="Forme18" type="CollisionShape3D" parent="Murs"]
+[node name="Forme18" type="CollisionShape3D" parent="Murs" unique_id=945716515]
 transform = Transform3D(-0.9063, 0, 0.4226, 0, 1, 0, -0.4226, 0, -0.9063, 2.8096, -0.05, 0.8101)
 shape = SubResource("BoxShape3D_23")
 
-[node name="Forme19" type="CollisionShape3D" parent="Murs"]
+[node name="Forme19" type="CollisionShape3D" parent="Murs" unique_id=716641299]
 transform = Transform3D(-0.9659, 0, 0.2588, 0, 1, 0, -0.2588, 0, -0.9659, 2.9944, -0.05, 0.3023)
 shape = SubResource("BoxShape3D_24")
 
-[node name="Forme20" type="CollisionShape3D" parent="Murs"]
+[node name="Forme20" type="CollisionShape3D" parent="Murs" unique_id=1086098005]
 transform = Transform3D(-0.9962, 0, 0.0872, 0, 1, 0, -0.0872, 0, -0.9962, 3.0882, -0.05, -0.2298)
 shape = SubResource("BoxShape3D_25")
 
-[node name="Forme21" type="CollisionShape3D" parent="Murs"]
+[node name="Forme21" type="CollisionShape3D" parent="Murs" unique_id=1612427877]
 transform = Transform3D(-0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, -0.9962, 3.0882, -0.05, -21.2702)
 shape = SubResource("BoxShape3D_26")
 
-[node name="Forme22" type="CollisionShape3D" parent="Murs"]
+[node name="Forme22" type="CollisionShape3D" parent="Murs" unique_id=94348430]
 transform = Transform3D(-0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, -0.9659, 2.9944, -0.05, -21.8023)
 shape = SubResource("BoxShape3D_27")
 
-[node name="Forme23" type="CollisionShape3D" parent="Murs"]
+[node name="Forme23" type="CollisionShape3D" parent="Murs" unique_id=1760131330]
 transform = Transform3D(-0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, -0.9063, 2.8096, -0.05, -22.3101)
 shape = SubResource("BoxShape3D_28")
 
-[node name="Forme24" type="CollisionShape3D" parent="Murs"]
+[node name="Forme24" type="CollisionShape3D" parent="Murs" unique_id=1578346140]
 transform = Transform3D(-0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, -0.8192, 2.5394, -0.05, -22.7781)
 shape = SubResource("BoxShape3D_29")
 
-[node name="Forme25" type="CollisionShape3D" parent="Murs"]
+[node name="Forme25" type="CollisionShape3D" parent="Murs" unique_id=1175785419]
 transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, 2.192, -0.05, -23.192)
 shape = SubResource("BoxShape3D_30")
 
-[node name="Forme26" type="CollisionShape3D" parent="Murs"]
+[node name="Forme26" type="CollisionShape3D" parent="Murs" unique_id=461480919]
 transform = Transform3D(-0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, -0.5736, 1.7781, -0.05, -23.5394)
 shape = SubResource("BoxShape3D_31")
 
-[node name="Forme27" type="CollisionShape3D" parent="Murs"]
+[node name="Forme27" type="CollisionShape3D" parent="Murs" unique_id=832329674]
 transform = Transform3D(-0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, -0.4226, 1.3101, -0.05, -23.8096)
 shape = SubResource("BoxShape3D_32")
 
-[node name="Forme28" type="CollisionShape3D" parent="Murs"]
+[node name="Forme28" type="CollisionShape3D" parent="Murs" unique_id=118591642]
 transform = Transform3D(-0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, -0.2588, 0.8023, -0.05, -23.9944)
 shape = SubResource("BoxShape3D_33")
 
-[node name="Forme29" type="CollisionShape3D" parent="Murs"]
+[node name="Forme29" type="CollisionShape3D" parent="Murs" unique_id=1271209054]
 transform = Transform3D(-0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, -0.0872, 0.2702, -0.05, -24.0882)
 shape = SubResource("BoxShape3D_34")
 
-[node name="Forme30" type="CollisionShape3D" parent="Murs"]
+[node name="Forme30" type="CollisionShape3D" parent="Murs" unique_id=1996876260]
 transform = Transform3D(0.0872, 0, -0.9962, 0, 1, 0, 0.9962, 0, 0.0872, -0.2702, -0.05, -24.0882)
 shape = SubResource("BoxShape3D_35")
 
-[node name="Forme31" type="CollisionShape3D" parent="Murs"]
+[node name="Forme31" type="CollisionShape3D" parent="Murs" unique_id=1552462634]
 transform = Transform3D(0.2588, 0, -0.9659, 0, 1, 0, 0.9659, 0, 0.2588, -0.8023, -0.05, -23.9944)
 shape = SubResource("BoxShape3D_36")
 
-[node name="Forme32" type="CollisionShape3D" parent="Murs"]
+[node name="Forme32" type="CollisionShape3D" parent="Murs" unique_id=224244583]
 transform = Transform3D(0.4226, 0, -0.9063, 0, 1, 0, 0.9063, 0, 0.4226, -1.3101, -0.05, -23.8096)
 shape = SubResource("BoxShape3D_37")
 
-[node name="Forme33" type="CollisionShape3D" parent="Murs"]
+[node name="Forme33" type="CollisionShape3D" parent="Murs" unique_id=248801442]
 transform = Transform3D(0.5736, 0, -0.8192, 0, 1, 0, 0.8192, 0, 0.5736, -1.7781, -0.05, -23.5394)
 shape = SubResource("BoxShape3D_38")
 
-[node name="Forme34" type="CollisionShape3D" parent="Murs"]
+[node name="Forme34" type="CollisionShape3D" parent="Murs" unique_id=973211247]
 transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -2.192, -0.05, -23.192)
 shape = SubResource("BoxShape3D_39")
 
-[node name="Forme35" type="CollisionShape3D" parent="Murs"]
+[node name="Forme35" type="CollisionShape3D" parent="Murs" unique_id=279723297]
 transform = Transform3D(0.8192, 0, -0.5736, 0, 1, 0, 0.5736, 0, 0.8192, -2.5394, -0.05, -22.7781)
 shape = SubResource("BoxShape3D_40")
 
-[node name="Forme36" type="CollisionShape3D" parent="Murs"]
+[node name="Forme36" type="CollisionShape3D" parent="Murs" unique_id=298179484]
 transform = Transform3D(0.9063, 0, -0.4226, 0, 1, 0, 0.4226, 0, 0.9063, -2.8096, -0.05, -22.3101)
 shape = SubResource("BoxShape3D_41")
 
-[node name="Forme37" type="CollisionShape3D" parent="Murs"]
+[node name="Forme37" type="CollisionShape3D" parent="Murs" unique_id=1342047009]
 transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, -2.9944, -0.05, -21.8023)
 shape = SubResource("BoxShape3D_42")
 
-[node name="Forme38" type="CollisionShape3D" parent="Murs"]
+[node name="Forme38" type="CollisionShape3D" parent="Murs" unique_id=1008891515]
 transform = Transform3D(0.9962, 0, -0.0872, 0, 1, 0, 0.0872, 0, 0.9962, -3.0882, -0.05, -21.2702)
 shape = SubResource("BoxShape3D_43")
 
-[node name="Prairie" type="CSGBox3D" parent="."]
+[node name="Prairie" type="CSGBox3D" parent="." unique_id=1229324098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, -11)
 size = Vector3(20, 0.2, 34)
 material = SubResource("StandardMaterial3D_prairie")
 
-[node name="Decor" type="Node3D" parent="."]
+[node name="Decor" type="Node3D" parent="." unique_id=933719292]
 
-[node name="Rocher1" type="CSGSphere3D" parent="Decor"]
+[node name="Rocher1" type="CSGSphere3D" parent="Decor" unique_id=1234241839]
 transform = Transform3D(-0.9589, 0, 0.3252, 0, 0.6304, 0, -0.2839, 0, -1.0983, -5.6046, -0.3882, -8.0909)
 radius = 0.3193
 radial_segments = 8
 rings = 5
 material = SubResource("StandardMaterial3D_roche")
 
-[node name="Tronc2" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc2" type="CSGCylinder3D" parent="Decor" unique_id=529405409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2166, -0.15, -7.662)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage2" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage2" type="CSGSphere3D" parent="Decor" unique_id=2043684916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2166, 0.6005, -7.662)
 radius = 0.5007
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc3" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc3" type="CSGCylinder3D" parent="Decor" unique_id=805217485]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.942, -0.25, -10.3781)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin3" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin3" type="CSGCylinder3D" parent="Decor" unique_id=1873555503]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.942, 0.7331, -10.3781)
 radius = 0.5271
 height = 1.4661
@@ -614,28 +615,27 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc4" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc4" type="CSGCylinder3D" parent="Decor" unique_id=529611844]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7346, -0.15, -15.1963)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage4" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage4" type="CSGSphere3D" parent="Decor" unique_id=565212760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7346, 0.5284, -15.1963)
 radius = 0.4105
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc5" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc5" type="CSGCylinder3D" parent="Decor" unique_id=1174304009]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4482, -0.25, -5.8112)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin5" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin5" type="CSGCylinder3D" parent="Decor" unique_id=1672446979]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4482, 0.704, -5.8112)
 radius = 0.5856
 height = 1.408
@@ -643,14 +643,14 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc6" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc6" type="CSGCylinder3D" parent="Decor" unique_id=1890240490]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6664, -0.25, -7.0102)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin6" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin6" type="CSGCylinder3D" parent="Decor" unique_id=1062960669]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6664, 0.4668, -7.0102)
 radius = 0.596
 height = 0.9336
@@ -658,21 +658,20 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Buisson7" type="CSGSphere3D" parent="Decor"]
+[node name="Buisson7" type="CSGSphere3D" parent="Decor" unique_id=2047753803]
 transform = Transform3D(1.1113, 0, 0.4527, 0, 0.8, 0, -0.4527, 0, 1.1113, -6.8054, -0.283, -17.306)
 radius = 0.31
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_buisson")
 
-[node name="Tronc8" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc8" type="CSGCylinder3D" parent="Decor" unique_id=649969916]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.649, -0.25, -16.6611)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin8" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin8" type="CSGCylinder3D" parent="Decor" unique_id=102666422]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.649, 0.4519, -16.6611)
 radius = 0.5049
 height = 0.9038
@@ -680,14 +679,14 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc9" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc9" type="CSGCylinder3D" parent="Decor" unique_id=216716556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7218, -0.25, -13.3274)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin9" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin9" type="CSGCylinder3D" parent="Decor" unique_id=1881872176]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7218, 0.483, -13.3274)
 radius = 0.4066
 height = 0.9661
@@ -695,28 +694,27 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc10" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc10" type="CSGCylinder3D" parent="Decor" unique_id=782513754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3344, -0.15, -5.5579)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage10" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage10" type="CSGSphere3D" parent="Decor" unique_id=945439399]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3344, 0.5398, -5.5579)
 radius = 0.4248
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc11" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc11" type="CSGCylinder3D" parent="Decor" unique_id=1296341169]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4256, -0.25, -19.3676)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin11" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin11" type="CSGCylinder3D" parent="Decor" unique_id=949334846]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4256, 0.4673, -19.3676)
 radius = 0.4551
 height = 0.9346
@@ -724,70 +722,65 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc12" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc12" type="CSGCylinder3D" parent="Decor" unique_id=1114979522]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6522, -0.15, -17.7576)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage12" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage12" type="CSGSphere3D" parent="Decor" unique_id=164118769]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6522, 0.5932, -17.7576)
 radius = 0.4916
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc13" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc13" type="CSGCylinder3D" parent="Decor" unique_id=402367507]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7886, -0.15, -14.1227)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage13" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage13" type="CSGSphere3D" parent="Decor" unique_id=1757100675]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7886, 0.6456, -14.1227)
 radius = 0.557
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc14" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc14" type="CSGCylinder3D" parent="Decor" unique_id=826817112]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0936, -0.15, -20.455)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage14" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage14" type="CSGSphere3D" parent="Decor" unique_id=1265813077]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0936, 0.5807, -20.455)
 radius = 0.4758
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Buisson15" type="CSGSphere3D" parent="Decor"]
+[node name="Buisson15" type="CSGSphere3D" parent="Decor" unique_id=1340333573]
 transform = Transform3D(-0.1577, 0, 1.1896, 0, 0.8, 0, -1.1896, 0, -0.1577, 7.0781, -0.3448, -19.5582)
 radius = 0.2218
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_buisson")
 
-[node name="Buisson16" type="CSGSphere3D" parent="Decor"]
+[node name="Buisson16" type="CSGSphere3D" parent="Decor" unique_id=106703985]
 transform = Transform3D(1.0458, 0, 0.5884, 0, 0.8, 0, -0.5884, 0, 1.0458, 5.6631, -0.287, -15.0627)
 radius = 0.3043
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_buisson")
 
-[node name="Tronc17" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc17" type="CSGCylinder3D" parent="Decor" unique_id=271809552]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8787, -0.25, -8.5302)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin17" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin17" type="CSGCylinder3D" parent="Decor" unique_id=1078303773]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.8787, 0.4762, -8.5302)
 radius = 0.5203
 height = 0.9525
@@ -795,14 +788,14 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc18" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc18" type="CSGCylinder3D" parent="Decor" unique_id=905622840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8639, -0.25, -11.8208)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin18" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin18" type="CSGCylinder3D" parent="Decor" unique_id=1767954527]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8639, 0.6021, -11.8208)
 radius = 0.4521
 height = 1.2042
@@ -810,28 +803,27 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc19" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc19" type="CSGCylinder3D" parent="Decor" unique_id=1564907306]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4813, -0.15, -0.8414)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage19" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage19" type="CSGSphere3D" parent="Decor" unique_id=334186857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4813, 0.5233, -0.8414)
 radius = 0.4041
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Tronc20" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc20" type="CSGCylinder3D" parent="Decor" unique_id=892061217]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4679, -0.25, -4.3329)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin20" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin20" type="CSGCylinder3D" parent="Decor" unique_id=367285491]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4679, 0.4817, -4.3329)
 radius = 0.4371
 height = 0.9633
@@ -839,14 +831,14 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc21" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc21" type="CSGCylinder3D" parent="Decor" unique_id=1948104025]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5401, -0.25, -25.6316)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin21" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin21" type="CSGCylinder3D" parent="Decor" unique_id=937563518]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5401, 0.6371, -25.6316)
 radius = 0.5521
 height = 1.2741
@@ -854,14 +846,14 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc22" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc22" type="CSGCylinder3D" parent="Decor" unique_id=1373721080]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5933, -0.25, -25.1711)
 radius = 0.09
 height = 0.5
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Sapin22" type="CSGCylinder3D" parent="Decor"]
+[node name="Sapin22" type="CSGCylinder3D" parent="Decor" unique_id=1175965986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5933, 0.6929, -25.1711)
 radius = 0.5851
 height = 1.3857
@@ -869,39 +861,38 @@ sides = 10
 cone = true
 material = SubResource("StandardMaterial3D_sapin")
 
-[node name="Tronc23" type="CSGCylinder3D" parent="Decor"]
+[node name="Tronc23" type="CSGCylinder3D" parent="Decor" unique_id=903023182]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6895, -0.15, 2.976)
 radius = 0.1
 height = 0.7
 sides = 10
 material = SubResource("StandardMaterial3D_tronc")
 
-[node name="Feuillage23" type="CSGSphere3D" parent="Decor"]
+[node name="Feuillage23" type="CSGSphere3D" parent="Decor" unique_id=1564910282]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6895, 0.6018, 2.976)
 radius = 0.5023
 radial_segments = 10
-rings = 6
 material = SubResource("StandardMaterial3D_feuillage")
 
-[node name="Rocher24" type="CSGSphere3D" parent="Decor"]
+[node name="Rocher24" type="CSGSphere3D" parent="Decor" unique_id=676895790]
 transform = Transform3D(-0.258, 0, 0.8069, 0, 0.5184, 0, -0.9661, 0, -0.2155, 3.5026, -0.3926, 2.7126)
 radius = 0.307
 radial_segments = 8
 rings = 5
 material = SubResource("StandardMaterial3D_roche")
 
-[node name="Environnement" type="WorldEnvironment" parent="."]
+[node name="Environnement" type="WorldEnvironment" parent="." unique_id=810782503]
 environment = SubResource("Environment_1")
 
-[node name="Lumiere" type="DirectionalLight3D" parent="."]
+[node name="Lumiere" type="DirectionalLight3D" parent="." unique_id=1331819339]
 transform = Transform3D(0.7682, -0.5365, 0.3492, 0, 0.5455, 0.8381, -0.6402, -0.6439, 0.4191, 0, 10, 0)
 light_energy = 1.3
 shadow_enabled = true
 
-[node name="Depart" type="Marker3D" parent="."]
+[node name="Depart" type="Marker3D" parent="." unique_id=71985011]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -2)
 
-[node name="CameraApercu" type="Camera3D" parent="."]
+[node name="CameraApercu" type="Camera3D" parent="." unique_id=592014631]
 transform = Transform3D(1, 0, 0, 0, 0.8321, 0.5547, 0, -0.5547, 0.8321, 0, 10, 5)
 current = true
-fov = 70
+fov = 70.0

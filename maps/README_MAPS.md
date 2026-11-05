@@ -6,13 +6,37 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
 
 ## Les 5 parcours
 
-| Map | Description | Obstacles |
-|-----|-------------|-----------|
-| 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère |
-| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable |
-| 3 | Le pont (rivière organique, passage à droite) | Eau + cratère |
-| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège |
-| 5 | L'île finale (lac central en capsule) | Eau + sable des deux côtés |
+| Map | Description | Obstacles | Par |
+|-----|-------------|-----------|-----|
+| 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère | 3 |
+| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable | 3 |
+| 3 | Le pont (rivière organique, passage à droite) | Eau + cratère | 3 |
+| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège | 4 |
+| 5 | L'île finale (lac central en capsule) | Eau + sable des deux côtés | 4 |
+
+**Par total du Grand Prix : 17.**
+
+## Le par et les noms de score
+
+Le **par** est le nombre de coups qu'un bon joueur doit mettre sur le
+trou. Il dépend du trou (longueur, virages, obstacles) : c'est pour ça
+qu'il varie d'une map à l'autre. Le nom du score se lit **par rapport
+au par** :
+
+| Écart au par | Nom |
+|---|---|
+| 1 seul coup (quel que soit le par) | Hole in one |
+| -3 | Albatros |
+| -2 | Eagle |
+| -1 | Birdie |
+| 0 | Par |
+| +1 | Bogey |
+| +2 | Double bogey |
+
+Le par est stocké en **métadonnée `par`** sur le nœud racine de chaque
+map (Inspecteur → Metadata), avec son nom (`nom`). Le module `Sons` le
+lit tout seul ; le code du jeu peut le lire aussi avec
+`map.get_meta("par", 3)`.
 
 ## Conventions (pour brancher la balle)
 
@@ -55,6 +79,8 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
   bounce 0.6** (+ visuels CSG sans collision). ⚠️ **Contrat : le rebond
   vient des murs, la balle garde `bounce = 0.0`** (Godot additionne les
   bounce des deux corps).
+- Angles intérieurs des virages : les murs de collision s'arrêtent pile au
+  coin du green (vérifié : 0 cm de mur invisible, enceinte étanche).
 - Réglage projet requis : **Physics Ticks Per Second = 120**.
 - Trou : cavité rayon 0.42, profondeur 0.35, balle de rayon ≈ 0.2.
 - **`Prairie`** et **`Decor`** : purement visuels, ne jamais leur ajouter
