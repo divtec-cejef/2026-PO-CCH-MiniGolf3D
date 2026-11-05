@@ -45,8 +45,8 @@ func _ready() -> void:
 
 
 func maj_main(gauche: bool, disponible: bool) -> void:
-	main.text = "Droitier" if gauche else "Gaucher"
-	main.icon = DROITIER if gauche else GAUCHER
+	main.text = "Gaucher" if gauche else "Droitier"
+	main.icon = GAUCHER if gauche else DROITIER
 	main.disabled = not disponible
 	main.tooltip_text = "Changer de côté" if disponible else "Attends la fin du geste et l'arrêt de la balle"
 

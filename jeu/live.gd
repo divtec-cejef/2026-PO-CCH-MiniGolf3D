@@ -11,6 +11,7 @@ var _socket := PacketPeerUDP.new()
 var _verrou := Mutex.new()
 var _reste := 0.0
 var _suivant := 0.0
+var _dessin := 0.0
 var _en_vol := false
 var _tache := -1
 var _actif := false
@@ -60,6 +61,11 @@ func _process(delta: float) -> void:
 	if _reste <= 0.0:
 		eteindre()
 		return
+	# une fenetre reduite n'est plus dessinee : sans ca, plus aucune image et le rappel n'arrive pas
+	_dessin -= delta
+	if _dessin <= 0.0 and not DisplayServer.window_can_draw():
+		_dessin = PERIODE / 2.0
+		RenderingServer.force_draw(false)
 	_suivant -= delta
 	if _en_vol or _suivant > 0.0:
 		return

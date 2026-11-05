@@ -47,12 +47,10 @@ func jeu_courant() -> Node:
 
 
 # l'ordre attend que la balle soit arretee : _changer_main refuse tant qu'elle roule.
-# Partie.gaucher est inverse a l'affichage (montage du stick, cf menu/choix_main.gd) :
-# le panel parle comme le joueur, "main droite" = bouton Droitier du jeu.
 func _appliquer_main() -> void:
 	if _main_voulue.is_empty():
 		return
-	var gaucher := _main_voulue == "droite"
+	var gaucher := _main_voulue == "gauche"
 	var jeu := jeu_courant()
 	if jeu == null:
 		Partie.gaucher = gaucher
@@ -72,7 +70,7 @@ func etat() -> Dictionary:
 			"debout": f.debout, "etat": f.etat})
 	var res := {"scene": "menu", "actif": capteur.club_choisi,
 		"suivi": capteur._adresse, "clubs": clubs,
-		"gaucher": not Partie.gaucher, "main_attente": _main_voulue}
+		"gaucher": Partie.gaucher, "main_attente": _main_voulue}
 	var jeu := jeu_courant()
 	if jeu:
 		res.scene = "jeu"
