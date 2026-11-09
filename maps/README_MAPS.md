@@ -9,10 +9,10 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
 | Map | Description | Obstacles | Par |
 |-----|-------------|-----------|-----|
 | 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère | 3 |
-| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable | 3 |
-| 3 | Le pont (rivière organique, passage à droite) | Eau + cratère | 3 |
+| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable + trou perché sur une motte | 3 |
+| 3 | Le pont (pont en bois surélevé sur la rivière, passage sec barré par un mur mobile) | Eau + mur mobile + cratère | 3 |
 | 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège | 4 |
-| 5 | L'île finale (lac central en capsule) | Eau + sable des deux côtés | 4 |
+| 5 | L'île finale (lac ovale, tremplin pour le sauter) | Eau + tremplin + sable des deux côtés | 4 |
 
 **Par total du Grand Prix : 17.**
 
@@ -61,6 +61,25 @@ lit tout seul ; le code du jeu peut le lire aussi avec
   fond peut faire tremplin par-dessus un mur : la balle quitte alors le
   terrain et la règle hors-limites du jeu s'applique d'elle-même
   (y < -12 → pénalité + replacement), comme pour l'eau.
+- **Motte** (map 2) : le trou est perché au sommet d'une bosse de 30 cm
+  (vert plus clair). Trop doux, la balle redescend ; trop fort, elle passe
+  par-dessus : il faut doser. `ZoneTrou` et le drapeau sont surélevés.
+- **Pont** (map 3, nœud `Pont`) : surélevé de 35 cm au-dessus des 3
+  flaques, **sans bords**, avec montée et descente en courbe douce (pente
+  nulle au départ et à l'arrivée). Collision = chaîne de BoxShape3D qui
+  suit la courbe (une surface en triangles faisait sautiller la balle) ;
+  visuel = profil courbe (CSGPolygon3D). Un tir en biais tombe à l'eau.
+- **Mur mobile** (map 3, nœud `MurMobile`, script **`maps/mur_mobile.gd`**,
+  à garder avec les maps) : AnimatableBody3D qui sort du sol et y rentre
+  dans sa fente, en boucle : 1,5 s levé, 0,35 s de descente, 2 s rentré,
+  0,35 s de montée (réglable dans l'Inspecteur). Mesuré depuis le départ :
+  la balle met 1,8 s (puissance 6) à 0,75 s (puissance 9) pour l'atteindre
+  — en tirant dès que le mur descend, toute frappe ≥ 6 passe.
+- **Tremplin** (map 5) : nœud `Tremplin` (StaticBody3D) à collision
+  **BoxShape3D** — une rampe courbe en CSG faisait sautiller la balle et
+  lui volait 37 % de sa vitesse. Son bord arrive au bord du lac : il faut
+  ≈ 83 % de la puissance max (7,5 / 9) pour franchir, en dessous la
+  balle tombe à l'eau ; trop lente, elle redescend la rampe.
 - ⚠️ Les Area3D reçoivent aussi le corps `Terrain` au chargement :
   toujours filtrer (`if corps != balle: return`).
 
@@ -83,6 +102,10 @@ lit tout seul ; le code du jeu peut le lire aussi avec
   coin du green (vérifié : 0 cm de mur invisible, enceinte étanche).
 - Réglage projet requis : **Physics Ticks Per Second = 120**.
 - Trou : cavité rayon 0.42, profondeur 0.35, balle de rayon ≈ 0.2.
+- Creux : surface en terre sombre + **occlusion ambiante (SSAO)** activée
+  dans l'`Environment` de chaque map (rendu Forward+) : ombres douces au
+  fond des creux, des trous et au pied des murs. Soleil un peu plus
+  rasant pour mieux modeler les reliefs.
 - **`Prairie`** et **`Decor`** : purement visuels, ne jamais leur ajouter
   de collision.
 - **`CameraApercu`** : caméra fixe d'aperçu (`current = true`), ignorée
