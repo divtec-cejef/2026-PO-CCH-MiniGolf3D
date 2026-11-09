@@ -13,6 +13,12 @@ func replacer(p: Vector3) -> void:
 	sleeping = false
 
 
+func teinter(c: Color) -> void:
+	var m: StandardMaterial3D = $Mesh.mesh.material.duplicate()
+	m.albedo_color = c
+	$Mesh.material_override = m
+
+
 func arretee() -> bool:
 	return linear_velocity.length() < 0.25 and angular_velocity.length() < 0.8
 
