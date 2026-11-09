@@ -11,7 +11,7 @@ height = 0.4
 radius = 1.1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cratere"]
-albedo_color = Color(0.17, 0.4, 0.21, 1)
+albedo_color = Color(0.3, 0.24, 0.14, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sombre"]
 albedo_color = Color(0.12, 0.12, 0.12, 1)
@@ -257,6 +257,10 @@ sky_material = SubResource("ProceduralSkyMaterial_1")
 background_mode = 2
 sky = SubResource("Sky_1")
 tonemap_mode = 2
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 3.0
+ssao_power = 1.8
 
 [node name="Map1" type="Node3D"]
 metadata/par = 3
@@ -328,9 +332,9 @@ sides = 28
 material = SubResource("StandardMaterial3D_sable")
 
 [node name="Cratere1" type="CSGSphere3D" parent="Terrain"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 1.2594, -17.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 0.9689, -17.21)
 operation = 2
-radius = 1.5194
+radius = 1.2889
 radial_segments = 32
 rings = 16
 material = SubResource("StandardMaterial3D_cratere")
@@ -961,7 +965,7 @@ material = SubResource("StandardMaterial3D_feuillage")
 environment = SubResource("Environment_1")
 
 [node name="Lumiere" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.7682, -0.5365, 0.3492, 0, 0.5455, 0.8381, -0.6402, -0.6439, 0.4191, 0, 10, 0)
+transform = Transform3D(0.6757, -0.5167, 0.5257, 0, 0.7132, 0.701, -0.7372, -0.4737, 0.4819, 0, 10, 0)
 light_energy = 1.3
 shadow_enabled = true
 
