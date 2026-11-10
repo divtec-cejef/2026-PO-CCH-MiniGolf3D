@@ -106,6 +106,9 @@ var en_passage := false
 var passage := 0.0
 var fin_en_cours := false
 var generation := 0
+# bloque() lance jusqu'a 25 rayons par visee : relire l'arbre de la map a chacun coutait 2 a 5 ms
+var trous: Array[Area3D] = []
+var angle_passage := 0.0
 
 
 func _ready() -> void:
@@ -158,8 +161,9 @@ func charger(i: int) -> void:
 		apercu.current = false
 	camera.make_current()
 
+	trous = zones("trou")
 	brancher_zones()
-	depart = (map.get_node("Depart") as Marker3D).global_position
+	depart =(map.get_node("Depart") as Marker3D).global_position
 	angle = angle_parcours(depart)
 	recadrage = DUREE_RECADRAGE
 	perpendiculaire = Vector3.RIGHT.rotated(Vector3.UP, angle)
@@ -181,7 +185,7 @@ func zones(groupe: String) -> Array[Area3D]:
 
 
 func brancher_zones() -> void:
-	for z in zones("trou"):
+	for z in trous:
 		z.body_entered.connect(_sur_trou)
 	for z in zones("eau"):
 		z.body_entered.connect(_sur_eau)
@@ -191,10 +195,9 @@ func brancher_zones() -> void:
 
 
 func angle_vers_trou(depuis: Vector3) -> float:
-	var t := zones("trou")
-	if t.is_empty():
+	if trous.is_empty():
 		return 0.0
-	var v: Vector3 = t[0].global_position - depuis
+	var v: Vector3 = trous[0].global_position - depuis
 	# la fleche pointe vers -Z dans l'espace local du viseur
 	return atan2(-v.x, -v.z)
 
@@ -250,7 +253,7 @@ func bloque(de: Vector3, a: Vector3) -> bool:
 	for j in joueurs:
 		if j.balle:
 			sauf.append(j.balle.get_rid())
-	for z in zones("trou"):
+	for z in trous:
 		sauf.append(z.get_rid())
 	q.exclude = sauf
 	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
@@ -350,6 +353,8 @@ func donner_tour(i: int, note := "") -> void:
 	attendre_espace = Input.is_action_pressed("ui_accept")
 	en_passage = true
 	passage = 0.0
+	# les balles sont arretees pendant le passage : la cible ne bouge pas
+	angle_passage = angle_parcours(balle.global_position)
 
 
 # la visee du club est relative : on retient ou pointait le club quand la balle
@@ -421,7 +426,7 @@ func _process(delta: float) -> void:
 	viseur.visible = jouable
 	if not jouable:
 		if en_passage:
-			angle = lerp_angle(angle, angle_parcours(balle.global_position), minf(delta * 4.0, 1.0))
+			angle = lerp_angle(angle, angle_passage, minf(delta * 4.0, 1.0))
 		suivre_camera(delta)
 		return
 
