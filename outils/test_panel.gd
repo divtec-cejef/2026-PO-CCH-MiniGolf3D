@@ -90,6 +90,30 @@ func tester() -> void:
 	recus = await ecouter(0.3)
 	verifier("interrupteur auto : club vide recu", a_recu(recus, "club"))
 
+	var ailleurs := clubs.duplicate(true)
+	ailleurs[1].ailleurs = true
+	ailleurs[1].cible = "10.0.0.50"
+	var etat_ailleurs := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4,
+		"actif": "", "suivi": "10.0.0.1", "clubs": ailleurs})
+	jeu.put_packet(etat_ailleurs.to_utf8_buffer())
+	await ecouter(0.3)
+	var ligne: Button = liste.get_child(1)
+	verifier("club ailleurs : liaison Ailleurs", ligne.get_node("%Liaison").text == "Ailleurs")
+	verifier("club ailleurs : ip montre la cible", ligne.get_node("%Ip").text == "→ 10.0.0.50")
+	verifier("club ailleurs : role Récupérer", ligne.get_node("%Role").text == "Récupérer")
+	verifier("club ailleurs : bouton actif", not ligne.disabled)
+	verifier("club pas ailleurs : ip affichee", liste.get_child(0).get_node("%Ip").text == "10.0.0.1")
+	ligne.pressed.emit()
+	recus = await ecouter(0.3)
+	verifier("clic sur un club ailleurs : recuperer envoye", a_recu(recus, "recuperer 10.0.0.2"))
+	verifier("clic sur un club ailleurs : pas de club impose", not a_recu(recus, "club 10.0.0.2"))
+	jeu.put_packet(libre.to_utf8_buffer())
+	await ecouter(0.3)
+	verifier("club revenu : ip reaffichee", ligne.get_node("%Ip").text == "10.0.0.2")
+	ligne.pressed.emit()
+	recus = await ecouter(0.3)
+	verifier("club revenu : le clic impose le club", a_recu(recus, "club 10.0.0.2"))
+
 	bouton("main gauche").pressed.emit()
 	recus = await ecouter(0.3)
 	verifier("clic Gaucher : ordre main gauche", a_recu(recus, "main gauche"))

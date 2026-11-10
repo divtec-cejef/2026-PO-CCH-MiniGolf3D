@@ -6,6 +6,8 @@ extends SceneTree
 var capteur: Node
 var t := 0.0
 var prochain := 0.0
+var envoye := false
+var club := PacketPeerUDP.new()
 
 
 func _initialize() -> void:
@@ -21,7 +23,17 @@ func _sur_frappe(puissance: float) -> void:
 
 func _process(delta: float) -> bool:
 	t += delta
+	if not envoye and t > 0.5:
+		envoye = true
+		club.set_dest_address("127.0.0.1", 4210)
+		club.put_packet("club 10.9.9.9 40".to_utf8_buffer())
 	if t > prochain:
 		prochain += 1.0
 		print("t=%.0f  yaw=%.1f  pic=%.0f" % [t, capteur.yaw, capteur.pic])
-	return t > 12.0
+	if t > 12.0:
+		var f: Dictionary = capteur.fiches.get("127.0.0.1", {})
+		var ok: bool = f.get("cible") == "10.9.9.9" and f.get("batt") == 40 and f.get("ailleurs") == true
+		print(("OK   " if ok else "ECHEC ") + "salut du club recu : fiche avec cible ailleurs")
+		quit(0 if ok else 1)
+		return true
+	return false

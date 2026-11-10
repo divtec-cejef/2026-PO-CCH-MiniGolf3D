@@ -20,12 +20,13 @@ func ligne(ms: int, seq: int, session: String, batterie: int) -> PackedStringArr
 	return ("0;0;0;0;0;1;0;%d;0;0;0;0;-1;0;%d;%d;%s" % [batterie, ms, seq, session]).split(";")
 
 
-func envoyer(capteur: Capteur, ip: String, n: int, session: String, batterie: int) -> void:
+func envoyer(capteur: Node, ip: String, n: int, session: String, batterie: int) -> void:
 	capteur.lire_mesure(ligne(n * 10, n, session, batterie), ip)
 
 
 func _initialize() -> void:
-	var capteur := Capteur.new()
+	# charge a l'execution : typer Capteur ferait echouer la compilation (MonitorBus)
+	var capteur: Node = load("res://jeu/capteur.gd").new()
 	capteur.mesure.connect(func(_g, _a, _dt): mesures[capteur.club_choisi] = mesures.get(capteur.club_choisi, 0) + 1)
 	capteur.rupture.connect(func(): ruptures += 1)
 	var sa := "aaaaaaaaaaaaaaaa"
@@ -61,6 +62,17 @@ func _initialize() -> void:
 	for n in range(12, 16):
 		envoyer(capteur, A, n, sa, 87)
 	verifier("on peut revenir a A", mesures.get(A, 0) > 0)
+
+	var c := "10.0.0.3"
+	capteur.lire_salut("club 10.0.0.1 64", c)
+	verifier("salut : fiche creee pour un club sans mesure", capteur.fiches.has(c) and capteur.fiches[c].batt == 64)
+	verifier("salut : cible sur un autre PC = ailleurs", capteur.fiches[c].cible == "10.0.0.1" and capteur.fiches[c].ailleurs)
+	verifier("salut : le club muet ne pilote pas", capteur.club_choisi == A and capteur._adresse == A)
+	capteur.lire_salut("club 10.0.0.1 63", A)
+	envoyer(capteur, A, 16, sa, 62)
+	verifier("une mesure garde la cible de la fiche", capteur.fiches[A].cible == "10.0.0.1" and capteur.fiches[A].batt == 62)
+	capteur.lire_salut("club", c)
+	verifier("salut sans cible ignore", capteur.fiches[c].cible == "10.0.0.1")
 
 	capteur.free()
 	quit(1 if echecs else 0)

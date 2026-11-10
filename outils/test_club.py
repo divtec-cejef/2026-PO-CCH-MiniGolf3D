@@ -52,8 +52,19 @@ def swing(samples, presse):
         pousser(samples, PERIODE, (40.0, 0.0, 0.0), 30.0 * (1.0 - (k + 1) / 20.0), presse)
 
 
-def jouer(samples, gachette=True):
+# la boucle demarre apres 5 s de compte a rebours et 1 s de calibration, sur
+# l'horloge factice : c'est la date a laquelle placer un paquet recu
+DEBUT = 6000
+WIFI = (True, "192.168.1.77", "255.255.255.0")
+
+
+def jouer(samples, gachette=True, recus=(), wifi=lambda ms: WIFI):
     envoyes = []
+    destinations = []
+    saluts = []
+    titres = []
+    luminosites = []
+    attente = sorted(recus, key=lambda p: p[0])
 
     horloge = {"ms": 0}
 
@@ -92,21 +103,34 @@ def jouer(samples, gachette=True):
             return False
 
     class FauxLabel:
+        # le premier construit est le titre : c'est lui qui dit a qui le club parle
+        etiquettes = 0
+
         def __init__(self, *a):
-            pass
+            self.titre = FauxLabel.etiquettes == 0
+            FauxLabel.etiquettes += 1
 
         def setText(self, t):
-            pass
+            if self.titre:
+                titres.append(t)
 
     class FauxSocket:
         def __init__(self, *a):
-            pass
+            self.dest = None
 
         def connect(self, a):
+            self.dest = a[0]
+
+        def setsockopt(self, *a):
             pass
 
         def send(self, data):
-            envoyes.append(data.decode())
+            texte = data.decode()
+            if texte.startswith("club "):
+                saluts.append((horloge["ms"], self.dest, texte))
+            else:
+                envoyes.append(texte)
+                destinations.append(self.dest)
 
         def bind(self, a):
             pass
@@ -115,6 +139,9 @@ def jouer(samples, gachette=True):
             pass
 
         def recvfrom(self, n):
+            if attente and attente[0][0] <= horloge["ms"]:
+                _, expediteur, texte = attente.pop(0)
+                return texte.encode(), (expediteur, 4210)
             raise OSError
 
         def close(self):
@@ -129,8 +156,16 @@ def jouer(samples, gachette=True):
         def config(self, **kw):
             pass
 
+        def isconnected(self):
+            return wifi(horloge["ms"])[0]
+
+        def ifconfig(self):
+            return (wifi(horloge["ms"])[1], wifi(horloge["ms"])[2], "0.0.0.0", "0.0.0.0")
+
     faux_socket = types.ModuleType("socket")
     faux_socket.AF_INET = 0
+    faux_socket.SOL_SOCKET = 0
+    faux_socket.SO_BROADCAST = 0
     faux_socket.SOCK_DGRAM = 0
     faux_socket.socket = FauxSocket
     faux_socket.getaddrinfo = lambda h, p: [[0, 0, 0, 0, (h, p)]]
@@ -147,7 +182,7 @@ def jouer(samples, gachette=True):
         fillScreen=lambda c: None,
         Label=FauxLabel,
         FONTS=types.SimpleNamespace(DejaVu18=0),
-        setBrightness=lambda n: None,
+        setBrightness=luminosites.append,
     )
     faux_m5.BtnA = FauxBtn()
     faux_m5.Power = types.SimpleNamespace(getBatteryLevel=lambda: 73)
@@ -172,6 +207,10 @@ def jouer(samples, gachette=True):
         "etat": [int(c[5]) for c in lignes],
         "perp": [float(c[6]) for c in lignes],
         "batterie": [int(c[7]) for c in lignes],
+        "dest": destinations,
+        "saluts": saluts,
+        "titres": titres,
+        "luminosites": luminosites,
     }
 
 
@@ -337,5 +376,65 @@ print("=== mode auto (gachette off) ===")
 print("enchainement etats : %s" % enchainement(r["etat"]))
 print("tirs comptes       : %d" % r["tir"][-1])
 verifier("le club tranche encore seul sans la gachette", r["tir"][-1] == 1)
+
+# --- a qui le club parle -------------------------------------------------------
+# Un putt joue avec le jeu d'un autre PC ne doit pas faire changer de PC au club :
+# seul celui qu'il suit le garde, sauf ordre « prends » ou silence de plus de 6 s.
+def a(ms, ip, texte):
+    return (DEBUT + ms, ip, texte)
+
+
+s = []
+pousser(s, 3.0, REPOS, 0.0)
+pousser(s, 14.0, REPOS, 0.0)
+r = jouer(s, recus=[
+    a(1000, "10.0.0.5", "pc"),        # premier pc apres le boot : capture tout de suite
+    a(3000, "10.0.0.5", "pc"),        # la cible parle encore
+    a(4000, "10.0.0.6", "pc"),        # un autre PC alors que la cible vient de parler
+    a(5000, "10.0.0.8", "ecran 55"),  # un ordre d'un inconnu s'execute, sans basculer
+    a(6000, "10.0.0.6", "pc"),        # encore 3 s depuis la cible : ignore
+    a(10000, "10.0.0.6", "pc"),       # la cible est muette depuis 7 s : bascule
+    a(11000, "10.0.0.7", "prends"),   # « prends » bascule meme si .6 vient de parler
+])
+dest = r["dest"]
+# un paquet de mesures par tour de 10 ms, a partir de DEBUT
+par_date = lambda ms: dest[ms // 10]
+print("")
+print("=== a qui le club envoie ===")
+print("destinations vues : %s" % enchainement(dest))
+verifier("avant tout pc : adresse par defaut", dest[0] == "192.168.1.150")
+verifier("le premier pc capture le club",
+         enchainement(dest)[:2] == ["192.168.1.150", "10.0.0.5"])
+verifier("un autre pc ne vole pas la cible qui parle", par_date(5500) == "10.0.0.5")
+verifier("un ordre d'un autre pc s'execute", 55 in r["luminosites"])
+verifier("... sans faire basculer", par_date(5500) == "10.0.0.5" and par_date(6500) == "10.0.0.5")
+verifier("cible muette plus de 6 s : le pc suivant la remplace", par_date(10500) == "10.0.0.6")
+verifier("prends bascule tout de suite", par_date(11500) == "10.0.0.7")
+verifier("ordre de bascule : suite complete",
+         enchainement(dest) == ["192.168.1.150", "10.0.0.5", "10.0.0.6", "10.0.0.7"])
+
+# --- l'annonce du club ---------------------------------------------------------
+saluts = r["saluts"]
+ecarts = [saluts[k + 1][0] - saluts[k][0] for k in range(len(saluts) - 1)]
+print("annonces : %d, ecarts %s ms" % (len(saluts), sorted(set(ecarts))))
+verifier("le club s'annonce regulierement", len(saluts) >= 6 and set(ecarts) == {2000})
+verifier("l'annonce part en diffusion sur le reseau du club",
+         {x[1] for x in saluts} == {"192.168.1.255"})
+verifier("l'annonce donne la cible et la batterie",
+         saluts[0][2] == "club 10.0.0.5 73" and saluts[-1][2] == "club 10.0.0.7 73")
+verifier("le titre n'est ecrit que s'il change",
+         all(r["titres"][k] != r["titres"][k + 1] for k in range(len(r["titres"]) - 1)))
+verifier("le titre montre la cible", r["titres"][-1] == "10.0.0.7")
+
+r = jouer(s, wifi=lambda ms: (True, "10.1.5.9", "255.255.0.0"))
+verifier("diffusion calculee depuis le masque", {x[1] for x in r["saluts"]} == {"10.1.255.255"})
+
+# --- le WiFi tombe puis revient ------------------------------------------------
+r = jouer(s, wifi=lambda ms: (ms >= DEBUT + 5000, "192.168.1.77", "255.255.255.0"))
+print("titres : %s" % r["titres"][-3:])
+verifier("sans wifi : pas d'annonce", all(x[0] >= DEBUT + 5000 for x in r["saluts"]))
+verifier("sans wifi : titre pas de wifi", "pas de wifi" in r["titres"])
+verifier("wifi revenu : annonces et titre repartent",
+         len(r["saluts"]) > 0 and r["titres"][-1] == "192.168.1.150")
 
 sys.exit(0 if ok else 1)

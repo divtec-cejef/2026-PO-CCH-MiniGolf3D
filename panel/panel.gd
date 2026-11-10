@@ -26,6 +26,8 @@ var _gaucher := false
 var _main_attente := ""
 var _lignes := {}
 var _muets := {}
+# ip -> vrai si le club envoie a un autre PC : le clic sur sa ligne le recupere
+var _ailleurs := {}
 var _remplissages := {}
 var _ping := 0.0
 var _texture: ImageTexture
@@ -267,6 +269,7 @@ func _lire(texte: String, ip: String) -> void:
 		if not vus.has(ip_club):
 			_lignes[ip_club].queue_free()
 			_lignes.erase(ip_club)
+			_ailleurs.erase(ip_club)
 	_maj_etat()
 
 
@@ -275,8 +278,13 @@ func _nouvelle_ligne(ip: String) -> Button:
 	clubs.add_child(ligne)
 	ligne.get_node("%Nom").text = "Capteur " + ip.get_slice(".", 3)
 	ligne.get_node("%Ip").text = ip
-	ligne.pressed.connect(_ordre.bind("club " + ip))
+	# le bind serait fige a la creation, or le club peut changer de PC : on relit l'etat
+	ligne.pressed.connect(_clic_ligne.bind(ip))
 	return ligne
+
+
+func _clic_ligne(ip: String) -> void:
+	_ordre(("recuperer " if _ailleurs.get(ip, false) else "club ") + ip)
 
 
 func _remplir(ligne: Button, c: Dictionary, en_avant: bool, choisi: bool) -> void:
@@ -295,9 +303,15 @@ func _remplir(ligne: Button, c: Dictionary, en_avant: bool, choisi: bool) -> voi
 	elif age >= LENT:
 		couleur = ORANGE
 		etat = "Lent"
+	var ailleurs := bool(c.get("ailleurs", false)) and age < MUET
+	_ailleurs[ip] = ailleurs
+	if ailleurs:
+		couleur = ORANGE
+		etat = "Ailleurs"
 	var lien: Label = ligne.get_node("%Liaison")
 	lien.text = etat
 	lien.add_theme_color_override("font_color", couleur)
+	ligne.get_node("%Ip").text = "→ " + str(c.get("cible", "")) if ailleurs else ip
 
 	if age >= MUET and not _muets.has(ip):
 		_muets[ip] = true
@@ -311,5 +325,6 @@ func _remplir(ligne: Button, c: Dictionary, en_avant: bool, choisi: bool) -> voi
 	var marque: Label = ligne.get_node("%Marque")
 	marque.text = "●" if en_avant else "○"
 	marque.add_theme_color_override("font_color", VERT if en_avant else Color(0.5, 0.52, 0.56))
-	ligne.get_node("%Role").text = "Joue, imposé" if choisi else ("Joue" if en_avant else "")
+	var role := "Joue, imposé" if choisi else ("Joue" if en_avant else "")
+	ligne.get_node("%Role").text = "Récupérer" if ailleurs else role
 	ligne.disabled = choisi or age >= MUET
