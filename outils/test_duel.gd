@@ -254,12 +254,12 @@ func t_cratere_deux_balles() -> void:
 func t_eau_propre() -> void:
 	await lancer(2, 2)
 	var a = jeu.joueurs[0]
-	poser(0, -1.4, -6.5)
+	poser(0, -0.45, -6.5)
 	poser(1, 1.5, -6.5)
 	await frames(60)
 	await pret()
 	var avant: Vector3 = a.balle.global_position
-	tirer(1.6)
+	tirer(2.0)
 	await attendre(func(): return a.coups == 2, 10.0)
 	verifier("eau de sa propre balle : +1 coup (le tir et la penalite)", a.coups == 2)
 	verifier("eau de sa propre balle : message de penalite", jeu.hud.message.text.begins_with("Eau") and jeu.hud.message.text.contains("1 coup"))
@@ -273,8 +273,8 @@ func t_eau_poussee() -> void:
 	await lancer(2, 2)
 	var a = jeu.joueurs[0]
 	var b = jeu.joueurs[1]
-	poser(0, -1.4, -6.9)
-	poser(1, -1.4, -8.3)
+	poser(0, -0.45, -6.9)
+	poser(1, -0.45, -8.3)
 	# le dernier coup de J2 est ailleurs : le retour doit viser le repos, pas lui
 	jeu.joueurs[1].dernier_coup = Vector3(1.5, SOL, -2.0)
 	await frames(60)
@@ -300,12 +300,12 @@ func t_respawn_sur_autre_balle() -> void:
 	await lancer(2, 2)
 	var a = jeu.joueurs[0]
 	var b = jeu.joueurs[1]
-	poser(0, -1.4, -6.5)
+	poser(0, -0.45, -6.5)
 	poser(1, 1.5, -6.5)
 	await frames(60)
 	await pret()
 	var depart_tir: Vector3 = a.balle.global_position
-	tirer(1.6)
+	tirer(2.0)
 	await frames(20)
 	poser(1, depart_tir.x, depart_tir.z)
 	await frames(3)
