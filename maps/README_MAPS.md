@@ -8,10 +8,10 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
 
 | Map | Description | Obstacles | Par |
 |-----|-------------|-----------|-----|
-| 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère | 3 |
-| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable + trou perché sur une motte | 3 |
+| 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère + vent de face au trou | 3 |
+| 2 | Le virage au sable (grand coude arrondi à gauche) | Sable + mur rebondissant + trou perché sur une motte | 3 |
 | 3 | Le pont (pont en bois surélevé sur la rivière, passage sec barré par un mur mobile) | Eau + mur mobile + cratère | 3 |
-| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège | 4 |
+| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège à berges glissantes | 4 |
 | 5 | L'île finale (lac ovale, tremplin pour le sauter) | Eau + tremplin + sable des deux côtés | 4 |
 
 **Par total du Grand Prix : 17.**
@@ -71,10 +71,33 @@ lit tout seul ; le code du jeu peut le lire aussi avec
   visuel = profil courbe (CSGPolygon3D). Un tir en biais tombe à l'eau.
 - **Mur mobile** (map 3, nœud `MurMobile`, script **`maps/mur_mobile.gd`**,
   à garder avec les maps) : AnimatableBody3D qui sort du sol et y rentre
-  dans sa fente, en boucle : 1,5 s levé, 0,35 s de descente, 2 s rentré,
-  0,35 s de montée (réglable dans l'Inspecteur). Mesuré depuis le départ :
-  la balle met 1,8 s (puissance 6) à 0,75 s (puissance 9) pour l'atteindre
-  — en tirant dès que le mur descend, toute frappe ≥ 6 passe.
+  en boucle : 1,5 s levé, 0,35 s de descente, 2 s rentré, 0,35 s de
+  montée (réglable dans l'Inspecteur). Rentré, il est caché 5 cm sous un
+  green **plein et continu** (plus de fente) : la balle passe sans le
+  moindre saut. Une bande sombre peinte au sol (`Marquage1`) montre où il
+  sort. Depuis le départ, la balle met 1,8 s (puissance 6) à 0,75 s
+  (puissance 9) pour l'atteindre.
+- **Trou de la map 3** rapproché en (0,15 ; -19,0) : hole in one possible
+  (puissance 8,5 à 9, léger angle à droite, au moment où le mur descend).
+- **Vent** (map 1, nœud `Vent`) : Area3D en mode gravité « Combine » qui
+  ajoute une poussée de 1,5 m/s² vers le départ, de la fin du parcours
+  jusqu'un peu avant le trou. Aucun script. Les rafales blanches
+  (GPUParticles3D) le rendent visible. Effet mesuré : il faut une approche
+  à force 2,2 au lieu de 1,4, et une balle arrêtée près du trou est
+  soufflée en arrière.
+- **Berges glissantes** (map 4) : sur une bande de 30 cm autour de la
+  flaque, le sol descend doucement vers l'eau (5-6 cm de dénivelé) : une
+  balle lente qui passe trop près glisse dedans, une balle rapide s'en
+  sort. Les deux couloirs le long de la flaque restent praticables.
+- **Mur rebondissant** (map 2, nœud `MurRebondissant` + zone `Relance1`,
+  script **`maps/rebond.gd`**) : bande rouge sur le mur extérieur du
+  virage, rebond parfait (bounce 1). Façon flipper, la balle qui en
+  repart est relancée à `vitesse_base` + `part_entree` × sa vitesse
+  d'arrivée (9 m/s + 25 %, réglables dans l'Inspecteur de `Relance1`) et
+  sa rotation est remise en roulement — sans ça, un hole in one par la
+  bande était impossible (départ → bande → trou dépasse la portée max).
+  Mesuré : 9 tirs sur 35 testés font hole in one (puissance 7 à 9, angle
+  bien choisi) — c'est surtout la visée qui compte.
 - **Tremplin** (map 5) : nœud `Tremplin` (StaticBody3D) à collision
   **BoxShape3D** — une rampe courbe en CSG faisait sautiller la balle et
   lui volait 37 % de sa vitesse. Son bord arrive au bord du lac : il faut
@@ -106,7 +129,11 @@ lit tout seul ; le code du jeu peut le lire aussi avec
   dans l'`Environment` de chaque map (rendu Forward+) : ombres douces au
   fond des creux, des trous et au pied des murs. Soleil un peu plus
   rasant pour mieux modeler les reliefs.
-- **`Prairie`** et **`Decor`** : purement visuels, ne jamais leur ajouter
+- **Décor coloré** : arbres aux feuillages variés (vert, orange, rouge,
+  rose, jaune), parterres de fleurs (`Fleurs`, MeshInstance3D légers),
+  champignons, rochers et buissons de plusieurs teintes, nuances dans la
+  prairie.
+- **`Prairie`**, **`Decor`** et **`Fleurs`** : purement visuels, ne jamais leur ajouter
   de collision.
 - **`CameraApercu`** : caméra fixe d'aperçu (`current = true`), ignorée
   par le jeu et par le menu.
