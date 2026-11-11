@@ -338,6 +338,8 @@ func t_respawn_sur_autre_balle() -> void:
 
 func t_trou_pousse() -> void:
 	await lancer(2)
+	# le vent de face de la map 1 renvoie ces putts courts : on teste le score du duel, pas le vent
+	jeu.find_child("Vent", true, false).gravity_space_override = Area3D.SPACE_OVERRIDE_DISABLED
 	var a = jeu.joueurs[0]
 	var b = jeu.joueurs[1]
 	poser(0, 0.0, -18.3)
