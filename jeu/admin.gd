@@ -60,6 +60,10 @@ func _appliquer_main() -> void:
 		_main_voulue = ""
 
 
+func annuler_main() -> void:
+	_main_voulue = ""
+
+
 func etat() -> Dictionary:
 	var capteur := Clubs.capteur
 	var maintenant := Time.get_ticks_msec()
@@ -77,6 +81,8 @@ func etat() -> Dictionary:
 		res.map = jeu.index + 1
 		res.coups = jeu.coups
 		res.total = jeu.total
+		res.joueur = jeu.tour + 1
+		res.nb_joueurs = jeu.joueurs.size()
 	return res
 
 

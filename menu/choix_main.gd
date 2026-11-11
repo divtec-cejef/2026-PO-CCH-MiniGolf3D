@@ -7,14 +7,16 @@ var gauche: Button
 var droite: Button
 var revenir: Button
 var parcours: Label
+var titre: Label
+var consigne: Label
 
 
 func _init() -> void:
 	name = "ChoixMain"
 	add_theme_constant_override("separation", 20)
 	parcours = texte("", 18, Color(0.72, 0.83, 0.74))
-	texte("À toi de jouer !", 44, Color(1, 0.92, 0.55))
-	texte("Choisis ton côté pour commencer.", 22, Color.WHITE)
+	titre = texte("À toi de jouer !", 44, Color(1, 0.92, 0.55))
+	consigne = texte("Choisis ton côté pour commencer.", 22, Color.WHITE)
 	var choix := HBoxContainer.new()
 	choix.add_theme_constant_override("separation", 20)
 	add_child(choix)
@@ -29,6 +31,12 @@ func _init() -> void:
 	revenir.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(revenir)
 	revenir.pressed.connect(func(): retour.emit())
+
+
+func pour_joueur(i: int) -> void:
+	titre.text = "À toi de jouer !" if i == -1 else "Joueur %d" % (i + 1)
+	titre.add_theme_color_override("font_color", Color(1, 0.92, 0.55) if i == -1 else Partie.COULEURS[i])
+	revenir.text = "Retour au joueur 1" if i == 1 else "Retour aux parcours"
 
 
 func texte(contenu: String, taille: int, couleur: Color) -> Label:

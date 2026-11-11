@@ -169,6 +169,16 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_or_survol")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
 theme_override_styles/focus = SubResource("StyleBoxFlat_or_survol")
 text = "Jouer"
+[node name="BoutonDeuxJoueurs" type="Button" parent="UI/Centre/Carte/Panneaux/PanneauPrincipal"]
+custom_minimum_size = Vector2(340, 62)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 27
+theme_override_styles/normal = SubResource("StyleBoxFlat_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_survol")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_presse")
+theme_override_styles/focus = SubResource("StyleBoxFlat_survol")
+text = "2 joueurs"
 [node name="BoutonScores" type="Button" parent="UI/Centre/Carte/Panneaux/PanneauPrincipal"]
 custom_minimum_size = Vector2(340, 62)
 layout_mode = 2

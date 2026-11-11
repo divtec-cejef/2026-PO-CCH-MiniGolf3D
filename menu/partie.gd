@@ -7,6 +7,11 @@ extends RefCounted
 ## sinon index (0 à 4) de la map jouée seule.
 static var map_seule := -1
 
+const COULEURS := [Color(0.9, 0.2, 0.18), Color(0.2, 0.45, 0.95)]
+
+static var joueurs := 1
+static var gauchers := [false, false]
+## Main du joueur courant.
 static var gaucher := false
 
 ## Dernier nom saisi dans le tableau des scores (pré-rempli ensuite).

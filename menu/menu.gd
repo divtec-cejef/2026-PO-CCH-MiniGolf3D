@@ -18,6 +18,7 @@ var _filtres := {}
 
 var choix_main := preload("res://menu/choix_main.gd").new()
 var parcours_choisi := -1
+var joueur_main := 0
 
 
 func _ready() -> void:
@@ -30,11 +31,13 @@ func _ready() -> void:
 		cam_map.queue_free()
 	camera.current = true
 	Partie.gaucher = false
+	Partie.joueurs = 1
 	choix_main.visible = false
 	$UI/Centre/Carte/Panneaux.add_child(choix_main)
 	choix_main.choisi.connect(_choisir_main)
 	choix_main.retour.connect(_retour_parcours)
 	panneau_principal.get_node("BoutonJouer").pressed.connect(_sur_jouer)
+	panneau_principal.get_node("BoutonDeuxJoueurs").pressed.connect(_sur_deux_joueurs)
 	panneau_principal.get_node("BoutonScores").pressed.connect(_sur_scores)
 	panneau_principal.get_node("BoutonQuitter").pressed.connect(_sur_quitter)
 	panneau_jouer.get_node("BoutonGrandPrix").pressed.connect(_lancer.bind(-1))
@@ -60,6 +63,16 @@ func _process(delta: float) -> void:
 
 
 func _sur_jouer() -> void:
+	Partie.joueurs = 1
+	_ouvrir_parcours()
+
+
+func _sur_deux_joueurs() -> void:
+	Partie.joueurs = 2
+	_ouvrir_parcours()
+
+
+func _ouvrir_parcours() -> void:
 	titre.visible = false
 	panneau_principal.visible = false
 	panneau_jouer.visible = true
@@ -89,19 +102,35 @@ func _sur_quitter() -> void:
 
 func _lancer(map: int) -> void:
 	parcours_choisi = map
+	joueur_main = 0
 	panneau_jouer.visible = false
 	choix_main.parcours.text = "Grand Prix · 5 parcours" if map == -1 else "Parcours %d" % (map + 1)
+	choix_main.pour_joueur(-1 if Partie.joueurs == 1 else 0)
 	choix_main.visible = true
 	choix_main.droite.grab_focus()
 
 
 func _choisir_main(gauche: bool) -> void:
-	Partie.gaucher = gauche
+	if Partie.joueurs == 2:
+		Partie.gauchers[joueur_main] = gauche
+		if joueur_main == 0:
+			joueur_main = 1
+			choix_main.pour_joueur(1)
+			choix_main.droite.grab_focus()
+			return
+		Partie.gaucher = Partie.gauchers[0]
+	else:
+		Partie.gaucher = gauche
 	Partie.map_seule = parcours_choisi
 	get_tree().change_scene_to_file("res://jeu/jeu.tscn")
 
 
 func _retour_parcours() -> void:
+	if joueur_main == 1:
+		joueur_main = 0
+		choix_main.pour_joueur(0)
+		choix_main.droite.grab_focus()
+		return
 	choix_main.visible = false
 	panneau_jouer.visible = true
 	var nom := "BoutonGrandPrix" if parcours_choisi == -1 else "BoutonParcours%d" % (parcours_choisi + 1)

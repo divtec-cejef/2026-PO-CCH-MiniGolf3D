@@ -232,7 +232,10 @@ func _lire(texte: String, ip: String) -> void:
 	_scene = str(etat.get("scene", ""))
 	if _scene == "jeu" and etat.has_all(["map", "coups", "total"]):
 		var coups := int(etat.coups)
-		partie.text = "Map %d · %d coup%s sur ce trou · %d au total" % [etat.map, coups, "s" if coups > 1 else "", etat.total]
+		if int(etat.get("nb_joueurs", 1)) == 2:
+			partie.text = "Map %d · J%d joue · %d coups sur ce trou · %d au total" % [etat.map, int(etat.get("joueur", 1)), coups, etat.total]
+		else:
+			partie.text = "Map %d · %d coup%s sur ce trou · %d au total" % [etat.map, coups, "s" if coups > 1 else "", etat.total]
 		_marquer_map(int(etat.map))
 	else:
 		partie.text = "Au menu, pas de partie"

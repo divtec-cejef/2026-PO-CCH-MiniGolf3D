@@ -6,6 +6,7 @@ signal frappe(force: float, direction: float)
 enum { VISE, RECUL, RETOUR, ATTENTE }
 
 const MARGE_LATERALE := 1.25
+const CALME_PASSAGE := 20.0
 
 var etat := VISE
 var message := "Pose le club, puis vise et frappe"
@@ -22,6 +23,7 @@ var gaucher := false
 # reference, gravite sur -Y a l'adresse : 0 pour lui, PI retourne, -PI/2 pour un
 # stick tourne d'un quart avec la gravite sur +X (releves du 29.09)
 var tour := 0.0
+var calme_passage := 0.0
 var _zero := false
 var _candidat := 0.0
 var _yaw_debut := 0.0
@@ -109,6 +111,7 @@ func mesurer(g: Vector3, a: Vector3, dt: float, jouable: bool) -> void:
 	var tourne := -w.y
 	var calme := w.length() < zone
 	_repos = _repos + dt if calme else 0.0
+	calme_passage = calme_passage + dt if w.length() < CALME_PASSAGE else 0.0
 	if not _zero and etat == VISE:
 		# Une moyenne au repos corrige le zero sans apprendre un mouvement de visee.
 		if g.length() < 5.0 and absf(a.length() - 1.0) < 0.1:
