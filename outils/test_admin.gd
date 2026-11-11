@@ -133,6 +133,34 @@ func tester() -> void:
 	await create_timer(0.6).timeout
 	verifier("ordres live ignores en headless : etat toujours envoye", lire_etat() is Dictionary)
 
+	# un club qui s'annonce pour un autre PC apparait dans l'etat, et « recuperer » lui envoie « prends »
+	var club := PacketPeerUDP.new()
+	club.bind(4211)
+	jeu.capteur.lire_salut("club 10.9.9.9 40", "127.0.0.1")
+	lire_etat()
+	dire("salut")
+	await create_timer(0.6).timeout
+	etat = lire_etat()
+	var vu: Variant = null
+	if etat is Dictionary:
+		for c in etat.clubs:
+			if c.ip == "127.0.0.1":
+				vu = c
+	verifier("etat : club annonce sans mesure present", vu != null and int(vu.batt) == 40)
+	verifier("etat : cible et ailleurs", vu != null and vu.cible == "10.9.9.9" and vu.ailleurs == true)
+	verifier("etat : age de la liaison = age du salut", vu != null and vu.age < 2000)
+	while club.get_available_packet_count() > 0:
+		club.get_packet()
+	dire("recuperer zzz")
+	dire("recuperer")
+	await create_timer(0.2).timeout
+	verifier("recuperer malforme : rien envoye", club.get_available_packet_count() == 0)
+	dire("recuperer 127.0.0.1")
+	await create_timer(0.3).timeout
+	verifier("recuperer : prends envoye au club",
+		club.get_available_packet_count() > 0 and club.get_packet().get_string_from_utf8() == "prends")
+	club.close()
+
 	dire("map 2")
 	await create_timer(0.2).timeout
 	verifier("map 2 : index 1", jeu.index == 1)

@@ -70,8 +70,13 @@ func etat() -> Dictionary:
 	var clubs := []
 	for ip in capteur.fiches:
 		var f: Dictionary = capteur.fiches[ip]
-		clubs.append({"ip": ip, "batt": f.batt, "age": maintenant - f.vu,
-			"debout": f.debout, "etat": f.etat})
+		# un club qui n'envoie plus de mesures ici mais s'annonce est encore la
+		var age: int = maintenant - f.vu
+		if f.has("salut"):
+			age = mini(age, maintenant - f.salut)
+		clubs.append({"ip": ip, "batt": f.batt, "age": age,
+			"debout": f.debout, "etat": f.etat,
+			"cible": f.get("cible", ""), "ailleurs": f.get("ailleurs", false)})
 	var res := {"scene": "menu", "actif": capteur.club_choisi,
 		"suivi": capteur._adresse, "clubs": clubs,
 		"gaucher": Partie.gaucher, "main_attente": _main_voulue}
@@ -98,6 +103,9 @@ func obeir(texte: String) -> void:
 				capteur.club_choisi = ""
 			elif mots[1].is_valid_ip_address():
 				capteur.club_choisi = mots[1]
+		"recuperer":
+			if mots.size() > 1 and mots[1].is_valid_ip_address():
+				capteur.envoyer(mots[1], "prends")
 		"calib":
 			if not capteur._adresse.is_empty():
 				capteur.envoyer(capteur._adresse, "calib")

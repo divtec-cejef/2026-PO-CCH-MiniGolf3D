@@ -40,7 +40,9 @@ var _instant := -1
 var _adresse := ""
 var _sessions_finies: Array[String] = []
 var _debout := -1
-# ip -> {batt, vu, debout, etat}, tenue a jour pour tous les clubs entendus
+# ip -> {batt, vu, debout, etat, cible, ailleurs, salut}, tenue a jour pour tous les
+# clubs entendus. cible/ailleurs/salut viennent de l'annonce du club : un club qui
+# envoie a un autre PC n'a pas de mesures ici, mais il est bien la
 var fiches := {}
 # vide = le jeu suit celui qui joue ; sinon, seul ce club pilote
 var club_choisi := "":
@@ -83,6 +85,9 @@ func _process(delta: float) -> void:
 
 	while _socket.get_available_packet_count() > 0:
 		var paquet := _socket.get_packet().get_string_from_utf8()
+		if paquet.begins_with("club "):
+			lire_salut(paquet, _socket.get_packet_ip())
+			continue
 		if "\n" in paquet:
 			lire_paquet(paquet, _socket.get_packet_ip())
 			continue
@@ -165,6 +170,21 @@ func envoyer(ip: String, ordre: String) -> void:
 	udp.close()
 
 
+func lire_salut(paquet: String, adresse: String) -> void:
+	var mots := paquet.split(" ", false)
+	if mots.size() < 2:
+		return
+	var f: Dictionary = fiches.get(adresse, {"batt": 0, "vu": -100000, "debout": false, "etat": 0})
+	f.cible = mots[1]
+	f.ailleurs = not mots[1] in IP.get_local_addresses()
+	f.salut = Time.get_ticks_msec()
+	if mots.size() > 2 and mots[2].is_valid_int():
+		f.batt = int(mots[2])
+	fiches[adresse] = f
+	# le club suit ce "pc" tout de suite, sans attendre notre prochain rappel
+	envoyer(adresse, "pc")
+
+
 func lire_paquet(paquet: String, adresse: String) -> void:
 	# Les anciennes mesures repetees recuperent les pertes ; la sequence dedoublonne.
 	var lignes := paquet.split("\n", false)
@@ -196,8 +216,12 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 		return
 	MonitorBus.mesure_club.emit(adresse, champs)
 	var debout := Vector2(float(champs[11]), float(champs[12])).length() > DEBOUT
-	fiches[adresse] = {"batt": int(champs[7]), "vu": Time.get_ticks_msec(),
-		"debout": debout, "etat": int(champs[5])}
+	var fiche: Dictionary = fiches.get(adresse, {})
+	fiche.batt = int(champs[7])
+	fiche.vu = Time.get_ticks_msec()
+	fiche.debout = debout
+	fiche.etat = int(champs[5])
+	fiches[adresse] = fiche
 	if not club_choisi.is_empty():
 		if adresse != club_choisi:
 			return

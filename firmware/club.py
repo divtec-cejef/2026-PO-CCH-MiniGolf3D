@@ -65,6 +65,13 @@ DUREE_CLIC = 400         # ms : au-dela, l'appui est une gachette, pas un clic
 # lumiere du stand, ca ne se decide pas depuis un bureau.
 LUMINOSITE = 80          # 0-255, applique apres la calibration
 PERIODE_BATTERIE = 200   # tours de boucle entre deux lectures, soit ~2 s
+# le club dit a tout le reseau a qui il envoie : c'est ce qui permet au panel de
+# voir un club qui joue pour un autre PC, au lieu de le croire eteint
+PERIODE_SALUT = 200      # tours de boucle entre deux annonces, soit ~2 s
+PERIODE_WIFI = 100       # tours de boucle entre deux controles du WiFi, soit ~1 s
+# un PC ne prend la main que si celui qu'on suit s'est tu depuis ce delai ; sinon
+# deux jeux lances sur le meme WiFi se voleraient le club a chaque annonce
+SILENCE_CIBLE = 6000     # ms
 
 
 def calibrer(n=200):
@@ -110,7 +117,8 @@ Widgets.setBrightness(LUMINOSITE)
 
 # sans ca l'ESP32 met sa radio en veille entre deux balises et expedie les
 # paquets par salves de 200 ms : la visee avancerait par a-coups
-network.WLAN(network.STA_IF).config(pm=network.WLAN.PM_NONE)
+wlan = network.WLAN(network.STA_IF)
+wlan.config(pm=network.WLAN.PM_NONE)
 
 def viser(adresse):
     # socket connecte : sendto() vers une IP tierce fuit de la memoire lwIP sur
@@ -120,8 +128,31 @@ def viser(adresse):
     return s
 
 
+def adresse_diffusion(ip, masque):
+    a = ip.split(".")
+    m = masque.split(".")
+    return ".".join(str(int(a[k]) | (~int(m[k]) & 255)) for k in range(4))
+
+
+def annoncer(adresse):
+    # connecte lui aussi, pour la meme raison que viser()
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    except (OSError, AttributeError):
+        # selon le port, l'option n'existe pas ou n'est pas necessaire
+        pass
+    s.connect(socket.getaddrinfo(adresse, PORT)[0][-1])
+    return s
+
+
 cible = PC
 sock = viser(cible)
+diffusion = None
+ip_locale = None
+texte_titre = None
+# tres ancien : le premier PC qui parle prend le club tout de suite
+entendu = time.ticks_ms() - 100000
 
 ordres = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 ordres.bind(("", PORT_ORDRES))
@@ -333,14 +364,17 @@ while True:
         except OSError:
             mots = []
         if mots:
-            # celui qui parle au club, c'est la machine qui fait tourner le jeu :
-            # on lui envoie les mesures desormais. Changer de PC ne demande donc
-            # aucune adresse a configurer nulle part.
-            if expediteur[0] != cible:
+            # la machine qui fait tourner le jeu recoit les mesures, ce qui evite
+            # d'avoir une adresse a configurer. Mais un deuxieme PC ne vole pas le
+            # club tant que le premier lui parle : seul "prends" (le bouton
+            # Recuperer du panel) force le changement.
+            if expediteur[0] == cible:
+                entendu = maintenant
+            elif mots[0] == "prends" or time.ticks_diff(maintenant, entendu) > SILENCE_CIBLE:
                 cible = expediteur[0]
+                entendu = maintenant
                 sock.close()
                 sock = viser(cible)
-                titre.setText(cible)
             if mots[0] == "calib":
                 biais, haut = preparer()
                 yaw = 0.0
@@ -372,5 +406,34 @@ while True:
             elif mots[0] == "duree":
                 DUREE_MAX = int(float(mots[1]) * 1000)
                 titre.setText("duree %.1f" % (DUREE_MAX / 1000.0))
+
+    if n % PERIODE_WIFI == 0:
+        if wlan.isconnected():
+            reseau = wlan.ifconfig()
+            if reseau[0] != ip_locale:
+                ip_locale = reseau[0]
+                if diffusion:
+                    diffusion.close()
+                try:
+                    diffusion = annoncer(adresse_diffusion(reseau[0], reseau[1]))
+                except OSError:
+                    diffusion = None
+                    ip_locale = None
+            texte = cible
+        else:
+            if diffusion:
+                diffusion.close()
+            diffusion = None
+            ip_locale = None
+            texte = "pas de wifi"
+        # ecrire a l'ecran bloque la boucle : seulement si le texte change
+        if texte != texte_titre:
+            texte_titre = texte
+            titre.setText(texte)
+    if diffusion and n % PERIODE_SALUT == 0:
+        try:
+            diffusion.send(("club %s %d" % (cible, batterie)).encode())
+        except OSError:
+            pass
 
     time.sleep_ms(PERIODE)
