@@ -11,10 +11,10 @@ Chaque map se lance seule (ouvrir la scène puis **F6**) : elle contient son
 | 1 | Le serpent (S paresseux à deux courbes) | Sable + cratère + vent de face au trou | 3 |
 | 2 | Le virage au sable (grand coude arrondi à gauche) | Sable + mur rebondissant + trou perché sur une motte | 3 |
 | 3 | Le pont (pont en bois surélevé sur la rivière, passage sec barré par un mur mobile) | Eau + mur mobile + cratère | 3 |
-| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège à berges glissantes | 4 |
-| 5 | L'île finale (lac ovale, tremplin pour le sauter) | Eau + tremplin + sable des deux côtés | 4 |
+| 4 | Le zigzag doux (S large en diagonale) | Sable + poche d'eau piège à berges glissantes | 3 |
+| 5 | L'île finale (lac ovale, tremplin pour le sauter) | Eau + tremplin + sable des deux côtés | 2 |
 
-**Par total du Grand Prix : 17.**
+**Par total du Grand Prix : 14.**
 
 ## Le par et les noms de score
 
@@ -32,6 +32,12 @@ au par** :
 | 0 | Par |
 | +1 | Bogey |
 | +2 | Double bogey |
+
+Les **mottes** sont déclarées en métadonnée `mottes` sur le nœud racine
+(map 2 : `PackedFloat32Array(x, z, rayon, hauteur)`, à la suite s'il y en a
+plusieurs). `jeu.gd` s'en sert pour relever la flèche de visée par-dessus
+le relief (`incliner_fleche`). Les creux ne sont volontairement pas
+déclarés : la flèche y reste cachée, ça fait partie de la difficulté.
 
 Le par est stocké en **métadonnée `par`** sur le nœud racine de chaque
 map (Inspecteur → Metadata), avec son nom (`nom`). Le module `Sons` le
@@ -129,10 +135,24 @@ lit tout seul ; le code du jeu peut le lire aussi avec
   dans l'`Environment` de chaque map (rendu Forward+) : ombres douces au
   fond des creux, des trous et au pied des murs. Soleil un peu plus
   rasant pour mieux modeler les reliefs.
+- **Indications** (maps 1, 2, 3 ; nœuds `Indication1`, script
+  **`maps/indication.gd`**) : texte flottant terminé par une flèche « ▼ »
+  au-dessus des obstacles peu évidents — « Mur rebondissant » (map 2) et
+  « Creux » (maps 1 et 3). Taille fixe à l'écran (lisible de près comme de
+  loin). Contextuelles : elles apparaissent en fondu quand la balle est
+  **arrêtée** près de l'obstacle et s'effacent dès qu'elle roule. Creux :
+  à moins de 9 m (vus de plus loin, ils tomberaient sur le badge du par).
+  Mur rebondissant : à moins de 15 m, donc **dès le départ** (c'est de là
+  qu'on tente le coup par la bande) ; son texte est posé au pied de la
+  bande avec une flèche « ▲ » vers elle, pour rester sous le badge du par.
+  Distance réglable (`distance_max`) dans l'Inspecteur.
 - **Décor coloré** : arbres aux feuillages variés (vert, orange, rouge,
   rose, jaune), parterres de fleurs (`Fleurs`, MeshInstance3D légers),
   champignons, rochers et buissons de plusieurs teintes, nuances dans la
   prairie.
+- Le décor est tiré au hasard mais **toujours hors du parcours et des murs**
+  (vérifié à chaque génération), et les taches de prairie ne se chevauchent
+  jamais (sinon elles scintillent : z-fighting).
 - **`Prairie`**, **`Decor`** et **`Fleurs`** : purement visuels, ne jamais leur ajouter
   de collision.
 - **`CameraApercu`** : caméra fixe d'aperçu (`current = true`), ignorée

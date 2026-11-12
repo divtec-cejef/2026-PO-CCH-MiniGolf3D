@@ -98,7 +98,7 @@ func _creer_affichage() -> void:
 	_detail.offset_bottom = 136
 	_detail.modulate.a = 0.0
 	calque.add_child(_detail)
-	# badge discret en haut à droite : "Par 3"
+	# badge discret en haut au centre : "Par 3"
 	_badge_par = Label.new()
 	var badge := LabelSettings.new()
 	badge.font_size = 24
@@ -108,8 +108,9 @@ func _creer_affichage() -> void:
 	_badge_par.label_settings = badge
 	_badge_par.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_badge_par.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_badge_par.offset_top = 10
-	_badge_par.offset_bottom = 42
+	# sous la ligne « Trou / Coups / Total », au-dessus de la ligne d'état du club
+	_badge_par.offset_top = 50
+	_badge_par.offset_bottom = 82
 	_badge_par.visible = false
 	calque.add_child(_badge_par)
 
@@ -134,7 +135,7 @@ func nom_score(nb_coups: int, par_trou: int) -> String:
 
 
 ## Jingle + bannière du score. par_trou = -1 : par de la map en cours.
-func score(nb_coups: int, par_trou: int = -1, prefixe := "") -> void:
+func score(nb_coups: int, par_trou: int = -1) -> void:
 	if par_trou < 0:
 		par_trou = par
 	var texte := nom_score(nb_coups, par_trou)
@@ -149,11 +150,13 @@ func score(nb_coups: int, par_trou: int = -1, prefixe := "") -> void:
 	if jingle != "":
 		_p_jingle.stream = _s_jingles[jingle]
 		_p_jingle.play()
-	_etiquette.text = prefixe + texte
+	_etiquette.text = texte
 	_etiquette.label_settings.font_color = couleur
 	_detail.text = "%d coup%s sur un par %d" % [nb_coups, "" if nb_coups == 1 else "s", par_trou]
 	if _anim != null:
 		_anim.kill()
+	# la bannière occupe la même zone que le badge : il s'efface le temps qu'elle passe
+	_badge_par.visible = false
 	_etiquette.modulate.a = 0.0
 	_detail.modulate.a = 0.0
 	_anim = create_tween()
@@ -208,7 +211,7 @@ func _rescan() -> void:
 	par = _lire_par(trous)
 	# 3) badge "Par N" seulement en partie (pas dans le menu, sans balle)
 	var en_partie := _balle != null and not trous.is_empty()
-	_badge_par.visible = en_partie
+	_badge_par.visible = en_partie and _etiquette.modulate.a < 0.05
 	if en_partie:
 		_badge_par.text = "Par %d" % par
 	# 4) une nouvelle zone de trou = une nouvelle map : on repart de zéro
