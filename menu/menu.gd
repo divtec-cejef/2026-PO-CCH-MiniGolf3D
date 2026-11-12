@@ -30,6 +30,9 @@ func _ready() -> void:
 	if cam_map != null:
 		cam_map.queue_free()
 	camera.current = true
+	# meme raison que dans jeu.gd : l'SSAO coute ~20 ms par image sur GPU integre
+	for e in $MapFond.find_children("*", "WorldEnvironment", true, false):
+		e.environment.ssao_enabled = false
 	Partie.gaucher = false
 	Partie.joueurs = 1
 	choix_main.visible = false

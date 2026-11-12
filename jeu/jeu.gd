@@ -89,6 +89,10 @@ func charger(i: int) -> void:
 	if apercu:
 		apercu.current = false
 	camera.make_current()
+	# l'SSAO des maps coute ~20 ms par image sur un GPU integre, pour une difference
+	# a peine visible : coupe ici plutot que dans chaque .tscn
+	for e in map.find_children("*", "WorldEnvironment", true, false):
+		e.environment.ssao_enabled = false
 
 	brancher_zones()
 	depart = (map.get_node("Depart") as Marker3D).global_position
