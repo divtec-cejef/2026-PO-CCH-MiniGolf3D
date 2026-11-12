@@ -9,15 +9,12 @@ var _panel_ip := ""
 var _panel_port := 0
 var _envoi := 0.0
 var _main_voulue := ""
-var _live: Node
 
 
 func _ready() -> void:
 	if Clubs.panel:
 		set_process(false)
 		return
-	_live = preload("res://jeu/live.gd").new()
-	add_child(_live)
 	if _socket.bind(PORT) != OK:
 		push_error("admin : port %d deja pris" % PORT)
 
@@ -124,11 +121,6 @@ func obeir(texte: String) -> void:
 		"main":
 			if mots.size() > 1 and mots[1] in ["gauche", "droite"]:
 				_main_voulue = mots[1]
-		"live":
-			if mots.size() > 1 and mots[1] == "on":
-				_live.allumer(_panel_ip, _panel_port)
-			elif mots.size() > 1 and mots[1] == "off":
-				_live.eteindre()
 		"depart":
 			# le trou fini attend deja son timer pour passer a la suite
 			if jeu and not jeu.trou_fait:

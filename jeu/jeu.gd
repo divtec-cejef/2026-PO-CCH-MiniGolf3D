@@ -20,7 +20,11 @@ const SENS_VISEE := 1.0
 # la camera suit la direction visee : trop lente, elle donne une visee molle
 const SUIVI_CAMERA := 12.0
 # jusqu'ou la camera cherche un point du chemin a regarder, devant la balle
-const VUE_CHEMIN := 6.0
+const VUE_CHEMIN := 5.0
+# pres du trou, l'axe de l'allee peut tourner le dos au trou (balle a son niveau) :
+# la visee reste a cet angle (25 deg) du trou au plus
+const PROCHE_TROU := 3.0
+const ECART_TROU := 0.436
 # recentrage de la visee a l'arret de la balle ; le club ne reprend la main qu'apres
 const DUREE_RECADRAGE := 0.7
 # le joueur doit avoir le temps de se remettre en position avec le club avant le coup suivant
@@ -210,29 +214,54 @@ func angle_vers_trou(depuis: Vector3) -> float:
 # trajet le plus loin visible depuis la balle : jamais un mur, l'eau ou le sable, et
 # pas le trou non plus, le joueur garde la visee fine. Sans Chemin, on vise le trou.
 func angle_parcours(depuis: Vector3) -> float:
+	var axe := angle_axe(depuis)
+	var trou := angle_vers_trou(depuis)
+	var v := trous[0].global_position - depuis
+	if Vector2(v.x, v.z).length() > PROCHE_TROU:
+		return axe
+	return trou + clampf(wrapf(axe - trou, -PI, PI), -ECART_TROU, ECART_TROU)
+
+
+func angle_axe(depuis: Vector3) -> float:
 	var trou := angle_vers_trou(depuis)
 	var chemin := chemin_proche(depuis)
 	if chemin == null:
 		return trou
 	var courbe := chemin.curve
 	var d := courbe.get_closest_offset(chemin.to_local(depuis))
-	var fin := minf(d + VUE_CHEMIN, courbe.get_baked_length())
+	# les Chemin depassent le trou de plusieurs metres : au-dela, on regarderait le mur du fond
+	var d_trou := courbe.get_closest_offset(chemin.to_local(trous[0].global_position))
+	# balle derriere le trou : on regarde l'allee a l'envers, le trou reste dans le champ
+	var t := v_allee(chemin, d_trou)
+	if d > d_trou - 0.3:
+		return atan2(t.x, t.z)
+	var fin := minf(d + VUE_CHEMIN, d_trou)
 	# au ras du sol (y = 0) : les zones d'eau ne le depassent que de 5 cm
 	var sol := Vector3(depuis.x, 0.03, depuis.z)
 	var cible := sol
-	while d <= fin:
-		var p := chemin.to_global(courbe.sample_baked(d))
+	var atteint := false
+	while true:
+		var p := chemin.to_global(courbe.sample_baked(minf(d, fin)))
 		p.y = sol.y
 		if bloque(sol, p):
 			break
 		cible = p
+		if d >= fin:
+			atteint = fin >= d_trou
+			break
 		d += 0.25
+	if atteint:
+		return atan2(-t.x, -t.z)
 	var v := cible - sol
-	# rien de visible, ou balle qui a depasse le trou : le mur du fond n'est pas une
-	# direction de jeu
-	if v.length() < 0.1 or v.dot(Vector3(0, 0, -1).rotated(Vector3.UP, trou)) < 0.0:
+	if v.length() < 0.1:
 		return trou
 	return atan2(-v.x, -v.z)
+
+
+# sens de l'allee au niveau du trou, vers l'avant
+func v_allee(chemin: Path3D, d_trou: float) -> Vector3:
+	var courbe := chemin.curve
+	return chemin.to_global(courbe.sample_baked(d_trou + 0.3)) - chemin.to_global(courbe.sample_baked(d_trou - 0.3))
 
 
 # la map 5 a un trajet de chaque cote de l'ile : on suit celui de la balle
@@ -455,6 +484,8 @@ func _process(delta: float) -> void:
 		if vu:
 			angle += deg_to_rad(geste.yaw - yaw_ref) * SENS_VISEE
 	viseur.rotation.y = angle
+	# la camera tourne seule pendant le recadrage : la fleche n'apparait qu'une fois en place
+	viseur.visible = recadrage >= DUREE_RECADRAGE
 	suivre_camera(delta)
 	# Le clavier ne doit pas contourner le verrou pendant un swing ou la remise au repos.
 	if verrou:

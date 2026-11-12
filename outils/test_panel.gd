@@ -136,49 +136,10 @@ func tester() -> void:
 	verifier("au menu : recentrer grise", bouton("recentrer").disabled)
 	verifier("au menu : boutons de main actifs", not bouton("main gauche").disabled and not bouton("main droite").disabled)
 
-	jeu.put_packet(menu.to_utf8_buffer())
-	recus = await ecouter(1.2)
-	verifier("onglet Commandes : live on pour l'apercu", a_recu(recus, "live on"))
-	verifier("avant la 1re image : attente visible", panel.get_node("%Attente").visible)
-	jeu.put_packet(menu.to_utf8_buffer())
-	recus = await ecouter(1.2)
-	verifier("live on relance chaque seconde", a_recu(recus, "live on"))
-	var rouge := Image.create(854, 480, false, Image.FORMAT_RGB8)
-	rouge.fill(Color.RED)
-	jeu.put_packet(rouge.save_jpg_to_buffer(0.7))
-	jeu.put_packet(menu.to_utf8_buffer())
-	await ecouter(0.3)
-	var vue: TextureRect = panel.get_node("%Image")
-	var apercu: TextureRect = panel.get_node("%Apercu")
-	verifier("image JPEG : texture 854x480", vue.texture != null and vue.texture.get_size() == Vector2(854, 480))
-	verifier("image JPEG : meme image dans l'apercu", apercu.texture != null and apercu.texture == vue.texture)
-	verifier("image JPEG : attente cachee", not panel.get_node("%Attente").visible)
-	verifier("image JPEG : couleurs justes", vue.texture.get_image().get_pixel(400, 200).r > 0.9)
-	verifier("image JPEG : etat intact", not panel.get_node("%Bandeau").visible)
-
-	var bleue := Image.create(854, 480, false, Image.FORMAT_RGB8)
-	bleue.fill(Color.BLUE)
-	# sans rendu, update() ne change pas la texture : on repart de zero pour lire la derniere image
-	panel._texture = null
-	panel._chrono = 0.0
-	panel._images = 0
-	for i in 5:
-		jeu.put_packet(rouge.save_jpg_to_buffer(0.7))
-	jeu.put_packet(bleue.save_jpg_to_buffer(0.7))
-	jeu.put_packet(menu.to_utf8_buffer())
-	await process_frame
-	await process_frame
-	verifier("rafale d'images : un seul decodage par frame", panel._images == 1)
-	verifier("rafale d'images : la plus recente affichee", vue.texture.get_image().get_pixel(400, 200).b > 0.9)
-	panel.get_node("%Onglets").current_tab = 1
-	jeu.put_packet(menu.to_utf8_buffer())
-	recus = await ecouter(1.2)
-	verifier("onglet Live : live on toujours envoye", a_recu(recus, "live on"))
-
 	# plus d'etat : le bandeau revient, et le panel continue de saluer le jeu
 	recus = await ecouter(2.6)
 	verifier("bandeau visible apres 2 s de silence", panel.get_node("%Bandeau").visible)
-	verifier("jeu injoignable : plus d'image figee", apercu.texture == null and panel.get_node("%Attente").visible)
 	verifier("salut repete", a_recu(recus, "salut"))
+	verifier("plus de live demande au jeu", not a_recu(recus, "live on"))
 	verifier("jeu injoignable : boutons de main grises", bouton("main gauche").disabled)
 	quit(1 if echecs else 0)
