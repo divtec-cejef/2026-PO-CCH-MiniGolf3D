@@ -21,6 +21,7 @@ const SENS_VISEE := 1.0
 const SUIVI_CAMERA := 12.0
 # jusqu'ou la camera cherche un point du chemin a regarder, devant la balle
 const VUE_CHEMIN := 5.0
+const VUE_MIN := 1.5
 # pres du trou, l'axe de l'allee peut tourner le dos au trou (balle a son niveau) :
 # la visee reste a cet angle (25 deg) du trou au plus
 const PROCHE_TROU := 3.0
@@ -238,24 +239,37 @@ func angle_axe(depuis: Vector3) -> float:
 	var fin := minf(d + VUE_CHEMIN, d_trou)
 	# au ras du sol (y = 0) : les zones d'eau ne le depassent que de 5 cm
 	var sol := Vector3(depuis.x, 0.03, depuis.z)
-	var cible := sol
-	var atteint := false
-	while true:
-		var p := chemin.to_global(courbe.sample_baked(minf(d, fin)))
-		p.y = sol.y
-		if bloque(sol, p):
-			break
-		cible = p
-		if d >= fin:
-			atteint = fin >= d_trou
-			break
-		d += 0.25
-	if atteint:
+	var vu := vu_jusqu_a(chemin, sol, d, fin)
+	# collee au mur, la balle bute sur le coin du mur ou le sable a 50 cm et la visee
+	# partait en travers de l'allee : on regarde alors depuis le milieu de l'allee
+	if vu < d + VUE_MIN:
+		var milieu := chemin.to_global(courbe.sample_baked(d))
+		sol = Vector3(milieu.x, 0.03, milieu.z)
+		vu = vu_jusqu_a(chemin, sol, d, fin)
+	if vu < 0.0:
+		return trou
+	if vu >= fin and fin >= d_trou:
 		return atan2(-t.x, -t.z)
-	var v := cible - sol
+	var v := chemin.to_global(courbe.sample_baked(vu)) - sol
+	v.y = 0.0
 	if v.length() < 0.1:
 		return trou
 	return atan2(-v.x, -v.z)
+
+
+# offset du trajet le plus loin visible depuis de, -1 si rien
+func vu_jusqu_a(chemin: Path3D, de: Vector3, d: float, fin: float) -> float:
+	var vu := -1.0
+	while true:
+		var p := chemin.to_global(chemin.curve.sample_baked(minf(d, fin)))
+		p.y = de.y
+		if bloque(de, p):
+			return vu
+		vu = minf(d, fin)
+		if d >= fin:
+			return vu
+		d += 0.25
+	return vu
 
 
 # sens de l'allee au niveau du trou, vers l'avant
@@ -429,7 +443,7 @@ func _process(delta: float) -> void:
 	if vu and not capteur_vu:
 		ancrer_visee()
 	capteur_vu = vu
-	hud.statut_club(geste.message if vu else "Club absent ou firmware ancien — clavier disponible")
+	hud.statut_club(geste.message if vu else "")
 
 	viseur.global_position = balle.global_position
 
