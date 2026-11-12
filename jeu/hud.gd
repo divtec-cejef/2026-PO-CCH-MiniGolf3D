@@ -2,13 +2,8 @@ class_name Hud
 extends CanvasLayer
 
 signal changer_main
-signal _resultat_clos
 
 var main: Button
-var duel: HBoxContainer
-var annonce: Label
-var annonce_anim: Tween
-var fond: ColorRect
 
 # la jauge est coupee en trois : faible, moyen, fort. Les memes bornes decoupent
 # les trois zones colorees posees derriere elle dans hud.tscn.
@@ -46,26 +41,9 @@ func _ready() -> void:
 	main.offset_top = 14
 	main.offset_bottom = 114
 	main.pressed.connect(func(): changer_main.emit())
+	# masqué en partie : le côté se choisit avant de jouer (et depuis le panel)
+	main.visible = false
 	maj_main(Partie.gaucher, true)
-	duel = HBoxContainer.new()
-	duel.visible = false
-	duel.offset_left = 18
-	duel.offset_top = 14
-	duel.add_theme_constant_override("separation", 28)
-	add_child(duel)
-	annonce = Label.new()
-	annonce.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	annonce.anchor_left = 0.0
-	annonce.anchor_right = 1.0
-	annonce.offset_left = 0
-	annonce.offset_right = 0
-	annonce.offset_top = 230
-	annonce.offset_bottom = 330
-	annonce.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	annonce.label_settings = _reglages(64, Color.WHITE)
-	annonce.modulate.a = 0.0
-	annonce.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(annonce)
 
 
 func maj_main(gauche: bool, disponible: bool) -> void:
@@ -77,84 +55,6 @@ func maj_main(gauche: bool, disponible: bool) -> void:
 
 func maj(trou: int, nb_trous: int, coups: int, total: int) -> void:
 	infos.text = "Trou %d/%d    Coups : %d    Total : %d" % [trou, nb_trous, coups, total]
-
-
-func _reglages(taille: int, couleur: Color) -> LabelSettings:
-	var r := LabelSettings.new()
-	r.font_size = taille
-	r.font_color = couleur
-	r.outline_size = 10
-	r.outline_color = Color(0, 0, 0, 0.85)
-	r.shadow_color = Color(0, 0, 0, 0.65)
-	r.shadow_offset = Vector2(2, 2)
-	return r
-
-
-func maj_duel(trou: int, nb_trous: int, coups: Array, totaux: Array, tour: int) -> void:
-	infos.visible = false
-	duel.visible = true
-	if duel.get_child_count() == 0:
-		for i in range(coups.size() + 1):
-			duel.add_child(Label.new())
-	var tete: Label = duel.get_child(0)
-	tete.label_settings = _reglages(22, Color.WHITE)
-	tete.text = "Trou %d/%d" % [trou, nb_trous]
-	for i in coups.size():
-		var l: Label = duel.get_child(i + 1)
-		var actif := i == tour
-		l.label_settings = _reglages(26 if actif else 20, Partie.COULEURS[i])
-		l.modulate.a = 1.0 if actif else 0.7
-		l.text = "J%d  %d coups  (total %d)" % [i + 1, coups[i], totaux[i]]
-
-
-func bandeau(txt: String, couleur: Color) -> void:
-	if annonce_anim != null:
-		annonce_anim.kill()
-	annonce.text = txt
-	annonce.label_settings.font_color = couleur
-	annonce.modulate.a = 0.0
-	annonce_anim = create_tween()
-	annonce_anim.tween_property(annonce, "modulate:a", 1.0, 0.15)
-	annonce_anim.tween_interval(1.0)
-	annonce_anim.tween_property(annonce, "modulate:a", 0.0, 0.45)
-
-
-func resultat(titre: String, detail: String) -> void:
-	if fond != null:
-		_resultat_clos.emit()
-	var ecran := ColorRect.new()
-	fond = ecran
-	ecran.color = Color(0.05, 0.07, 0.06)
-	ecran.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var colonne := VBoxContainer.new()
-	colonne.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	colonne.alignment = BoxContainer.ALIGNMENT_CENTER
-	colonne.add_theme_constant_override("separation", 24)
-	ecran.add_child(colonne)
-	for t in [[titre, 72, Color(1, 0.94, 0.55)], [detail, 32, Color.WHITE]]:
-		var l := Label.new()
-		l.text = t[0]
-		l.label_settings = _reglages(t[1], t[2])
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		colonne.add_child(l)
-	var minuteur := Timer.new()
-	minuteur.one_shot = true
-	minuteur.wait_time = 8.0
-	minuteur.timeout.connect(_resultat_clos.emit)
-	ecran.add_child(minuteur)
-	add_child(ecran)
-	minuteur.start()
-	await _resultat_clos
-	ecran.queue_free()
-	if fond == ecran:
-		fond = null
-
-
-func _input(event: InputEvent) -> void:
-	if fond == null or not event.is_pressed() or event.is_echo():
-		return
-	if event is InputEventKey or event is InputEventMouseButton:
-		_resultat_clos.emit()
 
 
 func maj_jauge(ratio: float) -> void:
