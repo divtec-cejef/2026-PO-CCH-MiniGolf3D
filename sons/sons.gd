@@ -135,7 +135,7 @@ func nom_score(nb_coups: int, par_trou: int) -> String:
 
 
 ## Jingle + bannière du score. par_trou = -1 : par de la map en cours.
-func score(nb_coups: int, par_trou: int = -1) -> void:
+func score(nb_coups: int, par_trou: int = -1, prefixe := "") -> void:
 	if par_trou < 0:
 		par_trou = par
 	var texte := nom_score(nb_coups, par_trou)
@@ -150,7 +150,7 @@ func score(nb_coups: int, par_trou: int = -1) -> void:
 	if jingle != "":
 		_p_jingle.stream = _s_jingles[jingle]
 		_p_jingle.play()
-	_etiquette.text = texte
+	_etiquette.text = prefixe + texte
 	_etiquette.label_settings.font_color = couleur
 	_detail.text = "%d coup%s sur un par %d" % [nb_coups, "" if nb_coups == 1 else "s", par_trou]
 	if _anim != null:

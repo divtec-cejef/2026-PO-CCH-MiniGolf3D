@@ -81,7 +81,8 @@ func tester() -> void:
 	while not jeu.jouable_avant and attente_vue < 300:
 		await process_frame
 		attente_vue += 1
-	verifier("jouable apres l'attente", jeu.peut_jouer() and jeu.viseur.visible)
+	verifier("jouable apres l'attente", jeu.peut_jouer())
+	verifier("fleche cachee pendant le recadrage", not jeu.viseur.visible)
 	var cible := dir(jeu.angle_parcours(jeu.balle.global_position))
 	verifier("pas de saut de la fleche a l'arret", dir(jeu.angle).dot(cible) < 0.99)
 	# une fleche tenue pendant le recadrage ne doit pas l'interrompre
@@ -93,6 +94,7 @@ func tester() -> void:
 	Input.action_release("ui_left")
 	verifier("fleche et camera tournent ensemble", ensemble)
 	await create_timer(1.0).timeout
+	verifier("fleche visible apres le recadrage", jeu.viseur.visible)
 	verifier("visee recentree apres le recadrage", dir(jeu.angle).dot(cible) > 0.9999)
 	verifier("zero du club repris sur la nouvelle visee", jeu.angle_ref == jeu.angle)
 	verifier("camera alignee sur la visee apres le recadrage", regard_camera().dot(dir(jeu.angle)) > 0.9999)
@@ -107,13 +109,22 @@ func tester() -> void:
 				chemins.append(c)
 		verifier("map %d : Chemin present" % (i + 1), not chemins.is_empty())
 		var espace: PhysicsDirectSpaceState3D = jeu.get_world_3d().direct_space_state
+		# les obstacles mobiles (mur escamotable de la map 3) sont voulus sur l'allee
+		var exclus := [jeu.balle.get_rid()]
+		for o in jeu.map.find_children("*", "AnimatableBody3D", true, false):
+			exclus.append(o.get_rid())
 		var murs := 0
 		for chemin in chemins:
 			var d := 0.0
 			while d < chemin.curve.get_baked_length() - 3.5:
 				var p: Vector3 = chemin.to_global(chemin.curve.sample_baked(d)) + Vector3.UP * 0.2
-				var rayon := PhysicsRayQueryParameters3D.create(p, p + dir(jeu.angle_parcours(p)) * 2.5)
-				rayon.exclude = [jeu.balle.get_rid()]
+				# la motte autour du trou n'est pas un mur : le rayon s'arrete avant
+				var portee := minf(2.5, p.distance_to(jeu.trous[0].global_position) - 1.2)
+				if portee <= 0.0:
+					d += 0.5
+					continue
+				var rayon := PhysicsRayQueryParameters3D.create(p, p + dir(jeu.angle_parcours(p)) * portee)
+				rayon.exclude = exclus
 				if not espace.intersect_ray(rayon).is_empty():
 					murs += 1
 					print("   mur vu depuis ", p)
@@ -122,7 +133,9 @@ func tester() -> void:
 
 	await charger(0)
 	verifier("balle decalee : ne vise pas le trou a la place du joueur", recentre(1.5, -14).dot(vers_trou(1.5, -14)) < 0.996)
-	verifier("balle derriere le trou : face au trou", recentre(0.5, -19).dot(vers_trou(0.5, -19)) > 0.9999)
+	# derriere le trou, la visee suit l'axe de l'allee a l'envers : le trou reste dans le champ
+	verifier("balle derriere le trou : trou a moins de 35 deg de la visee", recentre(0.5, -19).dot(vers_trou(0.5, -19)) > cos(deg_to_rad(35.0)))
+	verifier("balle derriere le trou : visee pas pile sur le trou", recentre(0.5, -19).dot(vers_trou(0.5, -19)) < 0.9999)
 	await charger(1)
 	verifier("le rayon du test voit le sable", touche(Vector3(0, 0.03, -12), Vector3(0, 0.03, -15)))
 	verifier("virage : ni mur ni sable devant", libre(0, -10, 4.5))
@@ -136,4 +149,26 @@ func tester() -> void:
 	verifier("ile : regarde un couloir, pas l'eau", libre(0, -6, 4.0))
 	verifier("couloir droit de l'ile : suit ce couloir",
 		recentre(2.75, -12).dot(Vector3(0, 0, -1)) > 0.95 and libre(2.75, -12, 3.0))
+
+	# pres du trou, la visee suit l'axe de l'allee sans s'ecarter du trou
+	for i in range(5):
+		await charger(i)
+		var trou: Vector3 = jeu.trous[0].global_position
+		for cote in [-1.0, 1.0]:
+			var p := trou + Vector3(cote, 0.2, 0)
+			var a := dir(jeu.angle_parcours(p))
+			var v := dir(jeu.angle_vers_trou(p))
+			verifier("map %d : a 1 m du trou (x %+d), visee a moins de 30 deg du trou" % [i + 1, cote], a.dot(v) > cos(deg_to_rad(30.0)))
+
+	await charger(0)
+	while not jeu.peut_jouer():
+		await process_frame
+	await create_timer(1.0).timeout
+
+	# l'ordre "recentrer" du panel : camera et fleche sur l'axe a la fin du recadrage
+	jeu.recentrer()
+	await create_timer(jeu.DUREE_RECADRAGE + 0.3).timeout
+	var axe := dir(jeu.angle_parcours(jeu.balle.global_position))
+	verifier("recentrer : fleche sur l'axe", dir(jeu.angle).dot(axe) > 0.9999)
+	verifier("recentrer : camera sur l'axe", regard_camera().dot(axe) > 0.9999)
 	quit(1 if echecs else 0)

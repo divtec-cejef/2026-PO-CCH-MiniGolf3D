@@ -1,0 +1,38 @@
+extends SceneTree
+
+# a lancer avec fenetre (pas --headless) : le serveur d'affichage factice ignore les modes
+
+var echecs := 0
+
+
+func verifier(nom: String, condition: bool) -> void:
+	print(("OK   " if condition else "ECHEC ") + nom)
+	if not condition:
+		echecs += 1
+
+
+func _initialize() -> void:
+	call_deferred("tester")
+
+
+func f11() -> void:
+	var e := InputEventKey.new()
+	e.keycode = KEY_F11
+	e.pressed = true
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+	for i in 20:
+		await process_frame
+
+
+func tester() -> void:
+	for i in 10:
+		await process_frame
+	verifier("demarre en fenetre", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED)
+	await f11()
+	verifier("F11 passe en plein ecran", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	verifier("la fenetre couvre l'ecran", DisplayServer.window_get_size() == DisplayServer.screen_get_size())
+	await f11()
+	verifier("2e F11 revient en fenetre", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED)
+	verifier("la fenetre retrouve sa bordure", not DisplayServer.window_get_flag(DisplayServer.WINDOW_FLAG_BORDERLESS))
+	quit(1 if echecs else 0)

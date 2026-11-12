@@ -21,6 +21,7 @@ Sons="*uid://dbco5lpjcx35x"
 Clubs="*res://jeu/clubs.gd"
 Admin="*res://jeu/admin.gd"
 MonitorBus="*res://monitoring/monitor_bus.gd"
+PleinEcran="*res://jeu/plein_ecran.gd"
 
 [physics]
 

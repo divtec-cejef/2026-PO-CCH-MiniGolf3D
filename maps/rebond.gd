@@ -28,7 +28,9 @@ func _sur_entree(corps: Node3D) -> void:
 
 
 func _sur_sortie(corps: Node3D) -> void:
-	_en_contact.erase(corps)
+	# retirer la map fait sortir aussi les murs et le sol, refuses par le tableau type
+	if corps is RigidBody3D:
+		_en_contact.erase(corps)
 
 
 func _physics_process(_delta: float) -> void:

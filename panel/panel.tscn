@@ -203,20 +203,6 @@ layout_mode = 2
 size_flags_vertical = 3
 scroll_following = true
 
-[node name="Cadre" type="AspectRatioContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas"]
-custom_minimum_size = Vector2(448, 252)
-layout_mode = 2
-size_flags_horizontal = 3
-ratio = 1.7778
-alignment_horizontal = 2
-alignment_vertical = 2
-
-[node name="Apercu" type="TextureRect" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/Cadre"]
-unique_name_in_owner = true
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
 [node name="Droite" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes"]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
@@ -387,49 +373,6 @@ theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Retour à la map 1, score à 0"
 autowrap_mode = 3
-
-[node name="Live" type="Control" parent="Marges/Colonne/Onglets"]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 1
-
-[node name="Image" type="TextureRect" parent="Marges/Colonne/Onglets/Live"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Attente" type="Label" parent="Marges/Colonne/Onglets/Live"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
-text = "En attente de l'image…"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Debit" type="Label" parent="Marges/Colonne/Onglets/Live"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -140.0
-offset_bottom = 30.0
-grow_horizontal = 0
-theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
-theme_override_font_sizes/font_size = 18
-text = ""
-horizontal_alignment = 2
 
 [node name="Etat" type="HBoxContainer" parent="Marges/Colonne"]
 layout_mode = 2

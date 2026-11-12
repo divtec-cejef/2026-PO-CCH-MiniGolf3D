@@ -124,15 +124,6 @@ func tester() -> void:
 	await create_timer(0.2).timeout
 	verifier("ordres main malformes ignores", not Partie.gaucher)
 
-	# sans RenderingDevice (headless) le live ne fait rien, sans erreur
-	dire("live on")
-	dire("live")
-	dire("live off")
-	lire_etat()
-	dire("salut")
-	await create_timer(0.6).timeout
-	verifier("ordres live ignores en headless : etat toujours envoye", lire_etat() is Dictionary)
-
 	# un club qui s'annonce pour un autre PC apparait dans l'etat, et « recuperer » lui envoie « prends »
 	var club := PacketPeerUDP.new()
 	club.bind(4211)
