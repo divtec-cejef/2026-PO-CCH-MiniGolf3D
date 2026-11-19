@@ -443,7 +443,6 @@ func _process(delta: float) -> void:
 	if vu and not capteur_vu:
 		ancrer_visee()
 	capteur_vu = vu
-	hud.statut_club(geste.message if vu else "")
 
 	viseur.global_position = balle.global_position
 

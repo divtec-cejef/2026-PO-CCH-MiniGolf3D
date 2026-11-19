@@ -167,7 +167,7 @@ func mesurer(g: Vector3, a: Vector3, dt: float, jouable: bool) -> void:
 			return
 		# La visee reste disponible, meme apres un geste abandonne.
 		yaw += tourne * dt
-		message = "Vise et frappe — C : remettre le zéro"
+		message = ""
 		return
 	_duree += dt
 	# Les autres axes bougent aussi pendant un swing : comparer tout le geste.

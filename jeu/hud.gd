@@ -171,7 +171,3 @@ func maj_jauge(ratio: float) -> void:
 
 func afficher(txt: String) -> void:
 	message.text = txt
-
-
-func statut_club(txt: String) -> void:
-	$Club.text = txt
