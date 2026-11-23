@@ -9,12 +9,15 @@ var _panel_ip := ""
 var _panel_port := 0
 var _envoi := 0.0
 var _main_voulue := ""
+var _live: Node
 
 
 func _ready() -> void:
 	if Clubs.panel:
 		set_process(false)
 		return
+	_live = preload("res://jeu/live.gd").new()
+	add_child(_live)
 	if _socket.bind(PORT) != OK:
 		push_error("admin : port %d deja pris" % PORT)
 
@@ -27,12 +30,26 @@ func _process(delta: float) -> void:
 		obeir(ordre)
 
 	_appliquer_main()
+	_envoyer_live()
 	_envoi -= delta
 	if _envoi > 0.0 or _panel_ip.is_empty():
 		return
 	_envoi = PERIODE
 	_socket.set_dest_address(_panel_ip, _panel_port)
 	_socket.put_packet(JSON.stringify(etat()).to_utf8_buffer())
+
+
+# meme socket que l'etat : c'est le chemin que le panel connait deja
+func _envoyer_live() -> void:
+	var paquets: Array[PackedByteArray] = _live.prendre()
+	if paquets.is_empty() or _panel_ip.is_empty():
+		return
+	_socket.set_dest_address(_panel_ip, _panel_port)
+	for p in paquets:
+		if _socket.put_packet(p) == OK:
+			_live.envoyes += 1
+		else:
+			_live.refus += 1
 
 
 # la scene courante peut etre liberee entre deux paquets : on la relit a chaque fois
@@ -125,3 +142,8 @@ func obeir(texte: String) -> void:
 			# le trou fini attend deja son timer pour passer a la suite
 			if jeu and not jeu.trou_fait:
 				jeu.poser_balle(jeu.depart)
+		"live":
+			if mots.size() > 1 and mots[1] == "on":
+				_live.allumer()
+			elif mots.size() > 1 and mots[1] == "off":
+				_live.eteindre()
