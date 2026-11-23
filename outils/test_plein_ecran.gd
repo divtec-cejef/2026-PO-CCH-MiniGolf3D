@@ -39,11 +39,13 @@ func tester() -> void:
 	var vue := root
 	verifier("3D upscalee en FSR", vue.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR)
 	verifier("3D native en dessous de 1080p", is_equal_approx(vue.scaling_3d_scale, 1.0))
+	verifier("HUD a taille normale en dessous de 1080p", is_equal_approx(vue.content_scale_factor, 1.0))
 	# pas d'ecran 4K sur le poste de dev : une fenetre plus haute que l'ecran suffit
 	DisplayServer.window_set_size(Vector2i(1280, 2160))
 	for i in 10:
 		await process_frame
-	var h := vue.get_visible_rect().size.y
+	var h := float(vue.size.y)
 	verifier("3D plafonnee a 1080 px de haut (fenetre %d px)" % h,
 		h > 1080 and is_equal_approx(vue.scaling_3d_scale * h, 1080.0))
+	verifier("HUD agrandi comme en 1080p", is_equal_approx(vue.get_visible_rect().size.y, 1080.0))
 	quit(1 if echecs else 0)
