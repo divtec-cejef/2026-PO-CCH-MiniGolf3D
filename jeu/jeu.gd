@@ -393,6 +393,7 @@ func donner_tour(i: int, note := "") -> void:
 	geste.calme_passage = 0.0
 	Admin.annuler_main()
 	teinter_fleche(Partie.COULEURS[i])
+	maj_hud()
 	hud.bandeau(note + "JOUEUR %d" % (i + 1), Partie.COULEURS[i])
 	hud.afficher("Passe le club au joueur %d, puis tiens-le immobile" % (i + 1))
 	charge = false
@@ -702,7 +703,8 @@ func maj_hud() -> void:
 	var totaux := []
 	for j in joueurs:
 		par_joueur.append(j.coups)
-		totaux.append(j.total)
+		# le total suit les coups du trou en cours au lieu d'attendre qu'il soit fini
+		totaux.append(j.total if j.fini else j.total + j.coups)
 	hud.maj_duel(index + 1, MAPS.size(), par_joueur, totaux, tour)
 
 
