@@ -30,7 +30,7 @@ func tester() -> void:
 		await process_frame
 	verifier("demarre en fenetre", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED)
 	await f11()
-	verifier("F11 passe en plein ecran", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN)
+	verifier("F11 passe en plein ecran exclusif", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 	verifier("la fenetre couvre l'ecran", DisplayServer.window_get_size() == DisplayServer.screen_get_size())
 	await f11()
 	verifier("2e F11 revient en fenetre", DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED)
