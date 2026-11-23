@@ -140,6 +140,6 @@ func tester() -> void:
 	recus = await ecouter(2.6)
 	verifier("bandeau visible apres 2 s de silence", panel.get_node("%Bandeau").visible)
 	verifier("salut repete", a_recu(recus, "salut"))
-	verifier("plus de live demande au jeu", not a_recu(recus, "live on"))
+	verifier("live demande au jeu tant qu'il est connu", a_recu(recus, "live on"))
 	verifier("jeu injoignable : boutons de main grises", bouton("main gauche").disabled)
 	quit(1 if echecs else 0)

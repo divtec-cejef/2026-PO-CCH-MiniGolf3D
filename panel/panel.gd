@@ -13,6 +13,12 @@ const ROUGE := Color(0.95, 0.35, 0.35)
 const FOND := Color(0.17, 0.18, 0.2)
 const FOND_ACTIF := Color(0.14, 0.4, 0.22)
 const GRIS := Color(0.6, 0.63, 0.68)
+const IMAGE := 0xFE
+const ENTETE := 5
+# images partielles gardees : au-dela, les plus anciennes sont jetees
+const MAX_PARTIELLES := 8
+# sans image depuis ce delai, on affiche "Pas d'image"
+const SANS_IMAGE := 1000
 
 var _socket := PacketPeerUDP.new()
 var _jeu_ip := ""
@@ -29,6 +35,20 @@ var _muets := {}
 # ip -> vrai si le club envoie a un autre PC : le clic sur sa ligne le recupere
 var _ailleurs := {}
 var _remplissages := {}
+var _ping := 0.0
+var _partielles := {}
+var _prete := PackedByteArray()
+var _prete_id := -1
+var _affiche_id := -1
+var _texture: ImageTexture
+var _derniere := 0
+var _chrono := 0.0
+var _bilan := 5.0
+var _images := 0
+var _recus := 0
+var _completes := 0
+var _ratees := 0
+var _affichees := 0
 
 @onready var bandeau: Label = %Bandeau
 @onready var liaison: Label = %Liaison
@@ -37,12 +57,16 @@ var _remplissages := {}
 @onready var partie: Label = %Partie
 @onready var aide_main: Label = %AideMain
 @onready var journal: RichTextLabel = %Journal
+@onready var apercu: TextureRect = %Apercu
+@onready var attente: Label = %Attente
+@onready var debit: Label = %Debit
 
 
 func _ready() -> void:
 	# la fenetre par defaut du projet est trop basse pour 5 clubs et le journal
 	get_window().mode = Window.MODE_MAXIMIZED
-	if _socket.bind(0) != OK:
+	# 1 Mo : le buffer par defaut (64 Ko) deborde des que deux images arrivent d'un coup
+	if _socket.bind(0, "*", 1 << 20) != OK:
 		push_error("panel : aucun port libre")
 	_socket.set_broadcast_enabled(true)
 	for b in get_tree().get_nodes_in_group("ordres"):
@@ -59,11 +83,20 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	while _socket.get_available_packet_count() > 0:
 		var paquet := _socket.get_packet()
-		_lire(paquet.get_string_from_utf8(), _socket.get_packet_ip())
+		# le JSON de l'etat commence par {
+		if paquet.size() > ENTETE and paquet[0] == IMAGE:
+			_morceau(paquet)
+		else:
+			_lire(paquet.get_string_from_utf8(), _socket.get_packet_ip())
+	# sur un PC lent, decoder chaque image ne laisse plus finir la frame : une seule par frame
+	if _prete_id >= 0:
+		_afficher()
 
 	var perdu := Time.get_ticks_msec() - _dernier > SILENCE
 	if perdu and not _jeu_ip.is_empty():
 		_noter("Jeu injoignable")
+		# une image figee ferait croire que le jeu tourne encore
+		_vider()
 		# s'il revient sur une autre adresse, on le recherche en broadcast
 		_jeu_ip = ""
 	bandeau.visible = perdu
@@ -76,6 +109,93 @@ func _process(delta: float) -> void:
 	if _salut <= 0.0:
 		_salut = 1.0 if _jeu_ip.is_empty() else 2.0
 		_saluer()
+
+	_ping -= delta
+	if _ping <= 0.0:
+		_ping = 1.0
+		if not _jeu_ip.is_empty():
+			_envoyer_a(_jeu_ip, "live on")
+	var sans_image := Time.get_ticks_msec() - _derniere > SANS_IMAGE
+	attente.visible = sans_image
+	if sans_image and _affiche_id >= 0:
+		# le jeu a pu redemarrer : ses numeros d'image repartent de zero
+		_vider()
+	_chrono += delta
+	if _chrono >= 1.0:
+		debit.text = "%d img/s" % roundi(_images / _chrono)
+		_images = 0
+		_chrono = 0.0
+	_bilan -= delta
+	if _bilan <= 0.0:
+		_bilan = 5.0
+		print("panel live : %d paquets, %d images completes, %d decodages rates, %d affichees" % [_recus, _completes, _ratees, _affichees])
+
+
+# vrai si a est plus recent que b, les numeros revenant a 0 apres 65535
+func _plus_recent(a: int, b: int) -> bool:
+	var d := (a - b) & 0xFFFF
+	return d != 0 and d < 0x8000
+
+
+func _morceau(paquet: PackedByteArray) -> void:
+	_recus += 1
+	var id := paquet[1] | (paquet[2] << 8)
+	var i := paquet[3]
+	var total := paquet[4]
+	if i >= total:
+		return
+	if _affiche_id >= 0 and not _plus_recent(id, _affiche_id):
+		return
+	if _prete_id >= 0 and not _plus_recent(id, _prete_id):
+		return
+	if not _partielles.has(id):
+		_partielles[id] = {"total": total, "morceaux": {}}
+		if _partielles.size() > MAX_PARTIELLES:
+			_partielles.erase(_partielles.keys()[0])
+	var p: Dictionary = _partielles[id]
+	p.morceaux[i] = paquet.slice(ENTETE)
+	if p.morceaux.size() < p.total:
+		return
+	var jpg := PackedByteArray()
+	for k in p.total:
+		jpg.append_array(p.morceaux[k])
+	_prete = jpg
+	_prete_id = id
+	_completes += 1
+	# une image plus ancienne ne sera plus jamais affichee
+	for autre in _partielles.keys():
+		if not _plus_recent(autre, id):
+			_partielles.erase(autre)
+
+
+func _afficher() -> void:
+	var image := Image.new()
+	if image.load_jpg_from_buffer(_prete) != OK:
+		_ratees += 1
+	else:
+		if _texture == null:
+			_texture = ImageTexture.create_from_image(image)
+			apercu.texture = _texture
+		else:
+			_texture.update(image)
+		_derniere = Time.get_ticks_msec()
+		_images += 1
+		_affichees += 1
+	_affiche_id = _prete_id
+	_prete = PackedByteArray()
+	_prete_id = -1
+
+
+func _vider() -> void:
+	_texture = null
+	apercu.texture = null
+	_partielles.clear()
+	_prete = PackedByteArray()
+	_prete_id = -1
+	_affiche_id = -1
+	_derniere = 0
+	debit.text = "0 img/s"
+	attente.show()
 
 
 func _saluer() -> void:

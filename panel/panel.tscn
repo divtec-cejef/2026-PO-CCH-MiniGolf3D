@@ -203,6 +203,46 @@ layout_mode = 2
 size_flags_vertical = 3
 scroll_following = true
 
+[node name="BlocApercu" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Cadre" type="AspectRatioContainer" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocApercu"]
+custom_minimum_size = Vector2(320, 180)
+layout_mode = 2
+ratio = 1.7778
+
+[node name="Fond" type="ColorRect" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocApercu/Cadre"]
+layout_mode = 2
+color = Color(0.1, 0.11, 0.12, 1)
+
+[node name="Apercu" type="TextureRect" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocApercu/Cadre"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Attente" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocApercu/Cadre/Apercu"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+theme_override_font_sizes/font_size = 18
+text = "Pas d'image"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Debit" type="Label" parent="Marges/Colonne/Onglets/Commandes/Gauche/Bas/BlocApercu"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+text = "0 img/s"
+
 [node name="Droite" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes"]
 custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
