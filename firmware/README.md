@@ -141,10 +141,12 @@ bougé pendant la mesure : relancer.
 
 Deux façons, aucune ne demande le câble :
 
-- **Bouton `BtnA`** sur le club : un clic relance le compte à rebours et la mesure.
-  Un clic seulement — le maintien, lui, arme le coup. Le club ignore le clic s'il
-  est en train de bouger, pour qu'un swing ne déclenche pas 6 s de calibration.
+- **Depuis le panel** : bouton « Recalibrer le capteur actif ».
 - **Depuis le PC** : `python outils/commande.py calib`
+
+Le clic sur `BtnA` ne recalibre plus : le bouton est sous le pouce, un joueur qui
+reprenait sa prise lançait 6 s de calibration sans le vouloir, et le club ne
+parlait plus au jeu pendant ce temps.
 
 À faire dès que la fixation du stick change sur le manche, ou si la visée dérive.
 
@@ -230,7 +232,6 @@ Dans `club.py` :
 | Constante | Rôle |
 |---|---|
 | `GACHETTE` | `True` : c'est `BtnA` qui arme. `False` : le club tranche seul |
-| `DUREE_CLIC` | en dessous l'appui est un clic (recalibration), au-dessus une gâchette |
 | `LUMINOSITE` | rétroéclairage appliqué après la calibration, 0-255 |
 | `SEUIL_TIR` | pic minimal d'une vraie frappe, en °/s |
 | `SEUIL_CALME` | au-delà, le club n'est plus en train de viser |

@@ -345,8 +345,8 @@ verifier("la visee est rendue au relachement", r["etat"][-1] == 0)
 verifier("elle revient ou elle etait",
          abs(r["yaw"][-1] - r["yaw"][i_appui - 1]) < 0.01)
 
-# --- un clic bref recalibre ---------------------------------------------------
-# La calibration remet la visee a zero : c'est ce qui la rend visible ici.
+# --- un clic bref ne recalibre plus (#84) ------------------------------------
+# Une calibration remettrait la visee a zero : c'est ce qui la rendrait visible.
 s = []
 pousser(s, 3.0, REPOS, 0.0)
 pousser(s, 1.0, (0.0, 0.0, 30.0), 0.0)        # visee : yaw monte a 30
@@ -358,7 +358,7 @@ r = jouer(s)
 print("")
 print("=== un clic bref, club calme ===")
 print("visee avant le clic / apres : %.1f / %.1f deg" % (r["yaw"][i_clic - 1], r["yaw"][-1]))
-verifier("le clic a recalibre (visee remise a zero)", abs(r["yaw"][-1]) < 0.01)
+verifier("le clic n'a pas recalibre (visee gardee)", 29.0 < r["yaw"][-1] < 31.0)
 verifier("la visee valait bien 30 deg avant", 29.0 < r["yaw"][i_clic - 1] < 31.0)
 verifier("le clic n'a pas tire", r["tir"][-1] == 0)
 

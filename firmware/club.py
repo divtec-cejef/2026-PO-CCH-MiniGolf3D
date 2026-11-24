@@ -33,8 +33,9 @@ AXE_PERP = True
 # Le capteur se fixe contre la main haute, bouton sous le pouce, la ou une prise
 # de putting appuie deja : c'est le joueur qui dit quand il frappe, plus le club
 # qui le devine. Tenir la gachette gele la visee et arme le coup, relacher rend la
-# visee, un clic recalibre. La vitesse de rotation etant la meme en tout point
-# d'un corps rigide, deplacer le stick du manche vers la poignee ne change aucun
+# visee. Un clic ne recalibre plus : sous le pouce, un joueur qui reprend sa prise
+# le declenchait sans le vouloir et le club se taisait 6 s (#84). La vitesse de
+# rotation etant la meme en tout point d'un corps rigide, deplacer le stick du manche vers la poignee ne change aucun
 # des seuils ci-dessous — seul le vecteur `haut` est a relever dans le nouveau
 # montage, ce que la calibration fait deja.
 # Le mode d'avant, ou le club tranchait seul sur la vitesse, reste joignable par
@@ -58,7 +59,6 @@ ZONE_MORTE = 10.0        # deg/s : sous ce bruit residuel, la visee n'integre pa
 FRACTION_PIC = 0.8       # part du pic sous laquelle l'impact est considere passe
 DUREE_CALME = 600        # ms de calme dans un geste sans frappe : le joueur renonce
 DUREE_MAX = 2500         # ms arme sans frappe reconnue avant de rendre la visee
-DUREE_CLIC = 400         # ms : au-dela, l'appui est une gachette, pas un clic
 # l'ecran ne sert qu'a la calibration et a lire le dernier coup : il reste lisible
 # bien avant le maximum, et le retroeclairage est le gros poste de consommation
 # apres la radio. Reglable a chaud (commande.py ecran) : « lisible » depend de la
@@ -173,9 +173,6 @@ lisse = [0.0, 0.0, 1.0]
 affiche = 0
 retombe = 0
 batterie = 0
-tenu_avant = False
-appuye = 0
-tir_avant = 0
 # un nouveau geste ne peut commencer qu'apres un retour au calme : sinon la fin
 # d'une frappe, encore rapide, rearme et repart pour un deuxieme tir
 pret = True
@@ -336,23 +333,6 @@ while True:
     if tir != affiche:
         affiche = tir
         mesure.setText("%.0f #%d" % (pic, tir))
-
-    # on mesure la duree d'appui au lieu de s'en remettre a wasClicked() : sur
-    # l'appareil, un appui bref de 200 ms ne le declenchait pas. Un clic ne
-    # recalibre que si le club est calme et n'a pas tire pendant l'appui, sinon un
-    # swing rapide relancerait six secondes de compte a rebours en pleine partie.
-    if tenu and not tenu_avant:
-        appuye = maintenant
-        tir_avant = tir
-    if (not tenu and tenu_avant
-            and time.ticks_diff(maintenant, appuye) < DUREE_CLIC
-            and tir == tir_avant and frappe < SEUIL_CALME):
-        biais, haut = preparer()
-        yaw = 0.0
-        etat = VISE
-        pret = True
-        t = time.ticks_ms()
-    tenu_avant = tenu
 
     # les ordres sont rares : les guetter cinq fois par seconde suffit, et ca
     # evite de lever une exception a chaque tour de boucle
