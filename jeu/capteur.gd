@@ -214,7 +214,6 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 	var instant := int(champs[14])
 	if instant < 0 or sequence < 0 or session.length() != 16:
 		return
-	MonitorBus.mesure_club.emit(adresse, champs)
 	var debout := Vector2(float(champs[11]), float(champs[12])).length() > DEBOUT
 	var fiche: Dictionary = fiches.get(adresse, {})
 	fiche.batt = int(champs[7])
@@ -247,6 +246,8 @@ func lire_mesure(champs: PackedStringArray, adresse: String) -> void:
 		return
 	var dt := (instant - _instant) / 1000.0 if _instant >= 0 else 0.0
 	var continu := actif() and brut_disponible
+	# le monitoring ne montre que le club suivi : les sticks poses ou ignores n'y vont pas
+	MonitorBus.mesure_club.emit(adresse, champs)
 	_adresse = adresse
 	_sequence = sequence
 	_instant = instant

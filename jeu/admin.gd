@@ -13,7 +13,7 @@ var _live: Node
 
 
 func _ready() -> void:
-	if Clubs.panel:
+	if Clubs.panel or Clubs.monitoring:
 		set_process(false)
 		return
 	_live = preload("res://jeu/live.gd").new()
