@@ -49,6 +49,8 @@ jobs:
           test -s build/MiniGolf3D.exe
           $godot --headless --export-release "Panel" build/Panel.exe
           test -s build/Panel.exe
+          $godot --headless --export-release "Monitoring" build/Monitoring.exe
+          test -s build/Monitoring.exe
 
       # sur une PR, l'exe reste telechargeable depuis la page du run pour le tester
       # sur un autre poste avant de merger
@@ -59,6 +61,7 @@ jobs:
           path: |
             build/MiniGolf3D.exe
             build/Panel.exe
+            build/Monitoring.exe
           retention-days: 7
 
       - name: Release
@@ -66,6 +69,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create beta-${{ github.run_number }} build/MiniGolf3D.exe build/Panel.exe \
+          gh release create beta-${{ github.run_number }} build/MiniGolf3D.exe build/Panel.exe build/Monitoring.exe \
             --title "Beta ${{ github.run_number }}" --target ${{ github.sha }} \
             --generate-notes --latest
