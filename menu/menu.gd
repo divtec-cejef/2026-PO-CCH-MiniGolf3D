@@ -25,6 +25,9 @@ func _ready() -> void:
 	if Clubs.panel:
 		get_tree().change_scene_to_file.call_deferred("res://panel/panel.tscn")
 		return
+	if Clubs.monitoring:
+		get_tree().change_scene_to_file.call_deferred("res://monitoring/monitoring_app.tscn")
+		return
 	# la map de fond amène sa caméra d'aperçu : on garde la nôtre
 	var cam_map := $MapFond.get_node_or_null("CameraApercu")
 	if cam_map != null:
