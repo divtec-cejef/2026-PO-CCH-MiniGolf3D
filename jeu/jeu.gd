@@ -114,6 +114,8 @@ var generation := 0
 # bloque() lance jusqu'a 25 rayons par visee : relire l'arbre de la map a chacun coutait 2 a 5 ms
 var trous: Array[Area3D] = []
 var angle_passage := 0.0
+# boite « Top 5 » ouverte, lue par le panel
+var boite_nom: Node
 
 
 func _ready() -> void:
@@ -807,9 +809,10 @@ func _sur_sortie_sable(corps: Node3D) -> void:
 func _enregistrer_score(cle: String, valeur: int) -> void:
 	if not Scores.qualifie(cle, valeur):
 		return
-	var boite := preload("res://menu/saisie_nom.tscn").instantiate()
-	add_child(boite)
-	var nom: String = await boite.valide
+	boite_nom = preload("res://menu/saisie_nom.tscn").instantiate()
+	add_child(boite_nom)
+	var nom: String = await boite_nom.valide
+	boite_nom = null
 	Scores.ajouter(cle, nom, valeur)
 
 

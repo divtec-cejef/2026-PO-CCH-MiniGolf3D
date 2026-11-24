@@ -152,6 +152,11 @@ func resultat(titre: String, detail: String) -> void:
 		fond = null
 
 
+func clore_resultat() -> void:
+	if fond != null:
+		_resultat_clos.emit()
+
+
 func _input(event: InputEvent) -> void:
 	if fond == null or not event.is_pressed() or event.is_echo():
 		return

@@ -19,6 +19,16 @@ const ENTETE := 5
 const MAX_PARTIELLES := 8
 # sans image depuis ce delai, on affiche "Pas d'image"
 const SANS_IMAGE := 1000
+const ETAPES := ["accueil", "parcours", "main", "scores", "jeu", "nom", "resultat"]
+const AIDES := {
+	"accueil": "Le jeu affiche l'accueil du menu",
+	"parcours": "Le jeu affiche le choix du parcours",
+	"main": "Le jeu attend la main de ce joueur",
+	"scores": "Le jeu affiche le tableau des scores",
+	"jeu": "Partie en cours",
+	"nom": "Top 10 : le jeu attend le nom du joueur",
+	"resultat": "Le jeu affiche le résultat du duel",
+}
 
 var _socket := PacketPeerUDP.new()
 var _jeu_ip := ""
@@ -27,6 +37,7 @@ var _salut := 0.0
 var _actif := ""
 var _suivi := ""
 var _scene := ""
+var _etape := ""
 var _perdu := true
 var _gaucher := false
 var _main_attente := ""
@@ -60,6 +71,11 @@ var _affichees := 0
 @onready var apercu: TextureRect = %Apercu
 @onready var attente: Label = %Attente
 @onready var debit: Label = %Debit
+@onready var bloc_trou: Control = %BlocTrou
+@onready var aide_etape: Label = %AideEtape
+@onready var joueur_main: Label = %JoueurMain
+@onready var nom_saisie: LineEdit = %NomSaisie
+@onready var nom_valider: Button = %NomValider
 
 
 func _ready() -> void:
@@ -72,11 +88,14 @@ func _ready() -> void:
 	for b in get_tree().get_nodes_in_group("ordres"):
 		b.pressed.connect(_ordre.bind(b.get_meta("ordre")))
 	auto.toggled.connect(_auto_bascule)
+	nom_valider.pressed.connect(_valider_nom)
+	nom_saisie.text_submitted.connect(_valider_nom.unbind(1))
 	for seuil in [VERT, ORANGE, ROUGE]:
 		var fond := StyleBoxFlat.new()
 		fond.bg_color = seuil
 		fond.set_corner_radius_all(3)
 		_remplissages[seuil] = fond
+	_maj_etape({})
 	_maj_etat()
 
 
@@ -221,6 +240,10 @@ func _ordre(texte: String) -> void:
 		_envoyer_a(_jeu_ip, texte)
 
 
+func _valider_nom() -> void:
+	_ordre("nom " + nom_saisie.text.strip_edges())
+
+
 func _auto_bascule(actif: bool) -> void:
 	if actif:
 		_ordre("club")
@@ -244,10 +267,12 @@ func _maj_etat() -> void:
 		var ordre: String = b.get_meta("ordre")
 		if ordre == "calib":
 			b.disabled = _perdu or _suivi.is_empty()
-		elif ordre == "nouvelle" or ordre.begins_with("main "):
-			b.disabled = _perdu
-		else:
+		elif ordre == "recentrer" or ordre == "depart" or ordre.begins_with("map "):
 			b.disabled = not en_jeu
+		else:
+			b.disabled = _perdu
+	nom_valider.disabled = _perdu
+	nom_saisie.editable = not _perdu
 
 
 func _marquer_map(map: int) -> void:
@@ -266,6 +291,8 @@ func _marquer_main() -> void:
 		var ordre: String = b.get_meta("ordre")
 		if not ordre.begins_with("main "):
 			continue
+		if not bloc_trou.is_ancestor_of(b):
+			continue
 		if (ordre == "main gauche") == _gaucher:
 			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
 		else:
@@ -277,6 +304,22 @@ func _marquer_main() -> void:
 		var main := "gaucher" if _main_attente == "gauche" else "droitier"
 		aide_main.text = "Passe en %s dès que la balle s'arrête" % main
 		aide_main.add_theme_color_override("font_color", ORANGE)
+
+
+func _maj_etape(etat: Dictionary) -> void:
+	var etape := str(etat.get("etape", ""))
+	if not etape in ETAPES:
+		etape = "jeu" if _scene == "jeu" else "accueil"
+	# le nom propose n'est mis qu'a l'entree : l'etat arrive 2 fois par seconde
+	if etape == "nom" and _etape != "nom":
+		nom_saisie.text = str(etat.get("nom_defaut", ""))
+		nom_saisie.grab_focus()
+		nom_saisie.caret_column = nom_saisie.text.length()
+	_etape = etape
+	for e in ETAPES:
+		get_node("%Rangee" + e.capitalize()).visible = e == etape
+	aide_etape.text = AIDES[etape]
+	joueur_main.text = "Joueur %d" % int(etat.get("main_joueur", 1))
 
 
 func _noter(texte: String) -> void:
@@ -312,6 +355,7 @@ func _lire(texte: String, ip: String) -> void:
 	else:
 		partie.text = "Au menu, pas de partie"
 		_marquer_map(-1)
+	_maj_etape(etat)
 
 	var gaucher := bool(etat.get("gaucher", false))
 	if gaucher != _gaucher:

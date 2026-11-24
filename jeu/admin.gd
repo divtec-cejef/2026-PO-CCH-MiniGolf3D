@@ -2,6 +2,7 @@ extends Node
 
 const PORT := 4212
 const JEU := "res://jeu/jeu.tscn"
+const MENU := "res://menu/menu.tscn"
 const PERIODE := 0.5
 
 var _socket := PacketPeerUDP.new()
@@ -78,6 +79,13 @@ func annuler_main() -> void:
 	_main_voulue = ""
 
 
+func menu_courant() -> Node:
+	var s := get_tree().current_scene
+	if s != null and s.scene_file_path == MENU:
+		return s
+	return null
+
+
 func etat() -> Dictionary:
 	var capteur := Clubs.capteur
 	var maintenant := Time.get_ticks_msec()
@@ -93,8 +101,10 @@ func etat() -> Dictionary:
 			"cible": f.get("cible", ""), "ailleurs": f.get("ailleurs", false)})
 	var res := {"scene": "menu", "actif": capteur.club_choisi,
 		"suivi": capteur._adresse, "clubs": clubs,
-		"gaucher": Partie.gaucher, "main_attente": _main_voulue}
+		"gaucher": Partie.gaucher, "main_attente": _main_voulue,
+		"etape": "accueil", "joueurs": Partie.joueurs}
 	var jeu := jeu_courant()
+	var menu := menu_courant()
 	if jeu:
 		res.scene = "jeu"
 		res.map = jeu.index + 1
@@ -102,7 +112,28 @@ func etat() -> Dictionary:
 		res.total = jeu.total
 		res.joueur = jeu.tour + 1
 		res.nb_joueurs = jeu.joueurs.size()
+		res.parcours = "gp" if Partie.map_seule < 0 else Partie.map_seule + 1
+		res.etape = "jeu"
+		if jeu.boite_nom != null:
+			res.etape = "nom"
+			res.nom_defaut = Partie.dernier_nom
+		elif jeu.hud.fond != null:
+			res.etape = "resultat"
+	elif menu:
+		res.etape = menu.etape()
+		if res.etape == "main":
+			res.main_joueur = menu.joueur_main + 1
+			res.parcours = "gp" if menu.parcours_choisi < 0 else menu.parcours_choisi + 1
 	return res
+
+
+# "gp" -> -1, "1".."5" -> 0..4, sinon -2
+func _parcours_de(mot: String) -> int:
+	if mot == "gp":
+		return -1
+	if mot.is_valid_int() and int(mot) >= 1 and int(mot) <= 5:
+		return int(mot) - 1
+	return -2
 
 
 func obeir(texte: String) -> void:
@@ -111,6 +142,7 @@ func obeir(texte: String) -> void:
 		return
 	var capteur := Clubs.capteur
 	var jeu := jeu_courant()
+	var menu := menu_courant()
 	match mots[0]:
 		"club":
 			if mots.size() == 1:
@@ -137,7 +169,42 @@ func obeir(texte: String) -> void:
 					jeu.charger(n - 1)
 		"main":
 			if mots.size() > 1 and mots[1] in ["gauche", "droite"]:
-				_main_voulue = mots[1]
+				if menu and menu.etape() == "main":
+					menu._choisir_main(mots[1] == "gauche")
+				else:
+					_main_voulue = mots[1]
+		"menu":
+			if menu:
+				menu._sur_retour()
+			elif jeu:
+				get_tree().change_scene_to_file(MENU)
+		"joueurs":
+			if menu and menu.etape() == "accueil" and mots.size() > 1:
+				if mots[1] == "1":
+					menu._sur_jouer()
+				elif mots[1] == "2":
+					menu._sur_deux_joueurs()
+		"parcours":
+			if menu and menu.etape() == "parcours" and mots.size() > 1:
+				var p := _parcours_de(mots[1])
+				if p > -2:
+					menu._lancer(p)
+		"retour":
+			if menu:
+				menu.reculer()
+		"scores":
+			if menu and mots.size() > 1 and menu.etape() in ["accueil", "scores"]:
+				var p := _parcours_de(mots[1])
+				if p > -2:
+					if menu.etape() == "accueil":
+						menu._sur_scores()
+					menu._montrer("grand_prix" if p < 0 else "map_%d" % (p + 1))
+		"nom":
+			if jeu and jeu.boite_nom != null and mots.size() > 1:
+				jeu.boite_nom.valider_avec(" ".join(mots.slice(1)))
+		"suite":
+			if jeu:
+				jeu.hud.clore_resultat()
 		"depart":
 			# le trou fini attend deja son timer pour passer a la suite
 			if jeu and not jeu.trou_fait:
