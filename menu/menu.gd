@@ -158,11 +158,28 @@ func _montrer(cle: String) -> void:
 	liste_scores.text = texte
 
 
-func _unhandled_input(evenement: InputEvent) -> void:
-	if evenement.is_action_pressed("ui_cancel") and choix_main.visible:
+# lu par le panel (admin.gd) : l'etape se deduit des panneaux visibles
+func etape() -> String:
+	if choix_main.visible:
+		return "main"
+	if panneau_jouer.visible:
+		return "parcours"
+	if panneau_scores.visible:
+		return "scores"
+	return "accueil"
+
+
+# meme chemin qu'Echap, pour le panel
+func reculer() -> bool:
+	if choix_main.visible:
 		_retour_parcours()
-		get_viewport().set_input_as_handled()
-		return
-	if evenement.is_action_pressed("ui_cancel") \
-			and (panneau_jouer.visible or panneau_scores.visible):
+		return true
+	if panneau_jouer.visible or panneau_scores.visible:
 		_sur_retour()
+		return true
+	return false
+
+
+func _unhandled_input(evenement: InputEvent) -> void:
+	if evenement.is_action_pressed("ui_cancel") and reculer():
+		get_viewport().set_input_as_handled()

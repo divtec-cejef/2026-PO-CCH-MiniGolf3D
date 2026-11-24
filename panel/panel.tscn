@@ -249,7 +249,206 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 20
 
+[node name="BlocPartie" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitrePartie" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Partie"
+
+[node name="AideEtape" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
+theme_override_font_sizes/font_size = 17
+text = ""
+autowrap_mode = 3
+
+[node name="RangeeAccueil" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Joueur1" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeAccueil" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1 joueur"
+metadata/ordre = "joueurs 1"
+
+[node name="Joueur2" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeAccueil" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2 joueurs"
+metadata/ordre = "joueurs 2"
+
+[node name="Scores" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeAccueil" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Scores"
+metadata/ordre = "scores gp"
+
+[node name="RangeeParcours" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LigneHaut" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Gp" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneHaut" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Grand Prix"
+metadata/ordre = "parcours gp"
+
+[node name="Retour" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneHaut" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Retour"
+metadata/ordre = "retour"
+
+[node name="LigneMaps" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="N1" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneMaps" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "1"
+metadata/ordre = "parcours 1"
+
+[node name="N2" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneMaps" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "2"
+metadata/ordre = "parcours 2"
+
+[node name="N3" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneMaps" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3"
+metadata/ordre = "parcours 3"
+
+[node name="N4" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneMaps" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "4"
+metadata/ordre = "parcours 4"
+
+[node name="N5" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeParcours/LigneMaps" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "5"
+metadata/ordre = "parcours 5"
+
+[node name="RangeeMain" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="JoueurMain" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeMain"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Joueur 1"
+
+[node name="Choix" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeMain"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Gaucher" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeMain/Choix" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gaucher"
+metadata/ordre = "main gauche"
+
+[node name="Droitier" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeMain/Choix" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Droitier"
+metadata/ordre = "main droite"
+
+[node name="Retour" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeMain/Choix" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Retour"
+metadata/ordre = "retour"
+
+[node name="RangeeJeu" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Menu" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeJeu" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Menu"
+metadata/ordre = "menu"
+
+[node name="RangeeNom" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="NomSaisie" type="LineEdit" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeNom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+placeholder_text = "Nom du joueur"
+max_length = 16
+
+[node name="NomValider" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeNom"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Valider"
+
+[node name="RangeeResultat" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Continuer" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeResultat" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Continuer"
+metadata/ordre = "suite"
+
+[node name="RangeeScores" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LigneHaut" type="HBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeScores"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Retour" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocPartie/RangeeScores/LigneHaut" groups=["ordres"]]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Retour"
+metadata/ordre = "retour"
+
 [node name="BlocTrou" type="VBoxContainer" parent="Marges/Colonne/Onglets/Commandes/Droite"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
@@ -399,19 +598,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
 theme_override_font_sizes/font_size = 17
 text = "Charge la map dans la partie en cours"
-autowrap_mode = 3
-
-[node name="Nouvelle" type="Button" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours" groups=["ordres"]]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-text = "Nouvelle partie"
-metadata/ordre = "nouvelle"
-
-[node name="AideNouvelle" type="Label" parent="Marges/Colonne/Onglets/Commandes/Droite/BlocParcours"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.63, 0.68, 1)
-theme_override_font_sizes/font_size = 17
-text = "Retour à la map 1, score à 0"
 autowrap_mode = 3
 
 [node name="Etat" type="HBoxContainer" parent="Marges/Colonne"]

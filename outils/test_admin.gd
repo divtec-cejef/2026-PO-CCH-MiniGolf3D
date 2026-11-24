@@ -155,4 +155,23 @@ func tester() -> void:
 	dire("map 2")
 	await create_timer(0.2).timeout
 	verifier("map 2 : index 1", jeu.index == 1)
+
+	dire("menu")
+	await create_timer(2.0).timeout
+	dire("joueurs 2")
+	await create_timer(0.2).timeout
+	dire("parcours 3")
+	await create_timer(0.2).timeout
+	var menu := current_scene
+	verifier("parcours 3 : etape main, joueur 1", menu.etape() == "main" and menu.joueur_main == 0)
+	dire("main gauche")
+	await create_timer(0.2).timeout
+	verifier("main gauche : joueur 2", menu.etape() == "main" and menu.joueur_main == 1)
+	dire("main droite")
+	await create_timer(2.0).timeout
+	verifier("duel lance : mains et parcours", current_scene.scene_file_path == "res://jeu/jeu.tscn"
+		and Partie.gauchers == [true, false] and Partie.map_seule == 2)
+	dire("menu")
+	await create_timer(2.0).timeout
+	verifier("menu : accueil", current_scene.etape() == "accueil")
 	quit(1 if echecs else 0)

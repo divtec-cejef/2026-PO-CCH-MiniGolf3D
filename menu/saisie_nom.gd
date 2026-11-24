@@ -14,6 +14,11 @@ func _ready() -> void:
 	$Panneau/Cadre/Boite/BoutonValider.pressed.connect(_soumettre)
 
 
+func valider_avec(texte: String) -> void:
+	champ.text = texte
+	_soumettre()
+
+
 func _soumettre() -> void:
 	var nom := champ.text.strip_edges()
 	if nom == "":
