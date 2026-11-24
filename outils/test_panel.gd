@@ -33,11 +33,21 @@ func a_recu(recus: Array, texte: String) -> bool:
 	return recus.any(func(r): return r.texte == texte)
 
 
-func bouton(ordre: String) -> Button:
+func bouton(ordre: String, dans: Node = null) -> Button:
 	for b in get_nodes_in_group("ordres"):
-		if b.get_meta("ordre") == ordre:
+		if b.get_meta("ordre") == ordre and (dans == null or dans.is_ancestor_of(b)):
 			return b
 	return null
+
+
+func etat_etape(etape: String, extra := {}) -> PackedByteArray:
+	var d := {"scene": "jeu" if etape == "jeu" else "menu", "etape": etape, "actif": "", "suivi": "", "clubs": []}
+	d.merge(extra, true)
+	return JSON.stringify(d).to_utf8_buffer()
+
+
+func rangee(etape: String) -> Control:
+	return panel.get_node("%Rangee" + etape.capitalize())
 
 
 func tester() -> void:
@@ -57,6 +67,7 @@ func tester() -> void:
 	for i in range(1, 6):
 		clubs.append({"ip": "10.0.0.%d" % i, "batt": 90 - 15 * i, "age": 9000 if i == 5 else 100,
 			"debout": i == 2, "etat": 0})
+	var trou: Node = panel.get_node("%BlocTrou")
 	var etat := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4,
 		"actif": "10.0.0.1", "suivi": "10.0.0.1", "clubs": clubs})
 	jeu.set_dest_address(adresse.ip, adresse.port)
@@ -114,32 +125,47 @@ func tester() -> void:
 	recus = await ecouter(0.3)
 	verifier("club revenu : le clic impose le club", a_recu(recus, "club 10.0.0.2"))
 
-	bouton("main gauche").pressed.emit()
+	bouton("main gauche", trou).pressed.emit()
 	recus = await ecouter(0.3)
 	verifier("clic Gaucher : ordre main gauche", a_recu(recus, "main gauche"))
 	var gauche := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4, "gaucher": true,
 		"main_attente": "", "actif": "", "suivi": "10.0.0.1", "clubs": clubs})
 	jeu.put_packet(gauche.to_utf8_buffer())
 	await ecouter(0.3)
-	verifier("gaucher : bouton Gaucher marque", bouton("main gauche").has_theme_stylebox_override("normal"))
-	verifier("gaucher : bouton Droitier non marque", not bouton("main droite").has_theme_stylebox_override("normal"))
+	verifier("gaucher : bouton Gaucher marque", bouton("main gauche", trou).has_theme_stylebox_override("normal"))
+	verifier("gaucher : bouton Droitier non marque", not bouton("main droite", trou).has_theme_stylebox_override("normal"))
 	var attente := JSON.stringify({"scene": "jeu", "map": 2, "coups": 1, "total": 4, "gaucher": false,
 		"main_attente": "gauche", "actif": "", "suivi": "10.0.0.1", "clubs": clubs})
 	jeu.put_packet(attente.to_utf8_buffer())
 	await ecouter(0.3)
 	verifier("main en attente : aide orange", panel.get_node("%AideMain").text.contains("dès que la balle"))
-	verifier("retour droitier : Droitier marque", bouton("main droite").has_theme_stylebox_override("normal"))
+	verifier("retour droitier : Droitier marque", bouton("main droite", trou).has_theme_stylebox_override("normal"))
 
 	var menu := JSON.stringify({"scene": "menu", "actif": "", "suivi": "", "clubs": clubs})
 	jeu.put_packet(menu.to_utf8_buffer())
 	await ecouter(0.3)
 	verifier("au menu : recentrer grise", bouton("recentrer").disabled)
-	verifier("au menu : boutons de main actifs", not bouton("main gauche").disabled and not bouton("main droite").disabled)
+	verifier("au menu : boutons de main actifs", not bouton("main gauche", trou).disabled and not bouton("main droite", trou).disabled)
+
+	jeu.put_packet(etat_etape("main", {"main_joueur": 2}))
+	await ecouter(0.3)
+	verifier("etape main : seule la rangee main est visible", rangee("main").visible and not rangee("accueil").visible and not rangee("jeu").visible)
+	bouton("main gauche", rangee("main")).pressed.emit()
+	recus = await ecouter(0.2)
+	verifier("etape main : clic Gaucher envoie main gauche", a_recu(recus, "main gauche"))
+
+	var nom: LineEdit = panel.get_node("%NomSaisie")
+	jeu.put_packet(etat_etape("nom", {"nom_defaut": "ZAK"}))
+	await ecouter(0.3)
+	nom.text = "Bob"
+	jeu.put_packet(etat_etape("nom", {"nom_defaut": "ZAK"}))
+	await ecouter(0.3)
+	verifier("nom : un 2e paquet d'etat n'ecrase pas la saisie", nom.text == "Bob")
 
 	# plus d'etat : le bandeau revient, et le panel continue de saluer le jeu
 	recus = await ecouter(2.6)
 	verifier("bandeau visible apres 2 s de silence", panel.get_node("%Bandeau").visible)
 	verifier("salut repete", a_recu(recus, "salut"))
 	verifier("live demande au jeu tant qu'il est connu", a_recu(recus, "live on"))
-	verifier("jeu injoignable : boutons de main grises", bouton("main gauche").disabled)
+	verifier("jeu injoignable : boutons de main grises", bouton("main gauche", trou).disabled)
 	quit(1 if echecs else 0)
