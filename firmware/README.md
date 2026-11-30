@@ -14,17 +14,14 @@ paquets ne sortent jamais du réseau local.
 
 ## Installation, une seule fois
 
-Installer M5Burner, chercher `StickS3`, télécharger la version **UIFlow2**.
-Brancher le stick, **appui long sur le bouton latéral** jusqu'à ce que la LED verte
-clignote (mode download), puis `Burn`. Le burner demande le SSID et le mot de passe
-du WiFi : c'est là que le réseau se règle, pas dans le code.
+M5Burner, UIFlow2 et Wi-Fi du stick : voir [docs/INSTALLATION.md](../docs/INSTALLATION.md#3-préparer-un-stick).
 
 ## Jouer, une fois tout installé
 
-1. Allumer le routeur `OpenWrt` — le PC et le club doivent être dessus.
+1. Allumer le routeur : le PC et le club doivent être dessus.
 2. **Un clic** sur le bouton latéral du club. Il démarre seul sur sa batterie,
-   affiche un décompte de 5 s : le tenir **immobile, tête au sol**, c'est la
-   calibration.
+   affiche un décompte de 5 s : le tenir **immobile, dans la position de jeu**,
+   c'est la calibration (voir plus bas).
 3. Lancer le jeu : `MiniGolf3D.exe` des Releases, ou `.\outils\jouer.ps1` depuis les sources
 
 ## Viser, puis frapper sans bouton
@@ -63,10 +60,6 @@ Les graphes et leur vitesse linéaire en m/s ne participent pas au tir. Un geste
 identique à un swing reste ambigu même sans intention de frapper : les essais
 de visée rapide et de manipulation du club doivent compléter les tests.
 
-Les huit premiers champs et l'ancien mode gâchette restent présents dans le
-firmware pour les anciens outils ; le jeu actuel ignore leurs événements de tir.
-Le bouton du stick sert encore à sa calibration interne, pas à déclencher le coup.
-
 ## Changer de PC : rien à configurer
 
 Le jeu annonce la machine au club dès son lancement, puis toutes les 2 s tant
@@ -97,7 +90,7 @@ Stick branché en USB :
 
 Pas d'argument. Le script installe `mpremote` s'il manque, trouve le port tout
 seul, copie `club.py` et `main.py` sur le stick, règle l'option de démarrage puis
-redémarre le club.
+redémarre le club (prérequis et pièges : [INSTALLATION.md](../docs/INSTALLATION.md#3-préparer-un-stick)).
 
 Après ça, **le câble ne sert plus**. Le club repart tout seul sur sa batterie à
 chaque allumage : c'est indispensable, on ne swingue pas un club relié en USB.
@@ -123,8 +116,8 @@ UIFlow2 reprend la main et le REPL devient injoignable.
 ## Calibration
 
 Au lancement, l'écran compte 5 secondes puis affiche `ne bouge pas` pendant environ
-une seconde. **Tenir le club immobile, dans la position où on va jouer**, pendant
-tout ce temps.
+une seconde. **Tenir le club immobile, dans la position où on va jouer** (celle de l'adresse, sans bouger), pendant
+tout ce temps. L'écran l'écrit : `position de jeu`.
 
 Le stick mesure alors deux choses :
 
@@ -144,28 +137,23 @@ Deux façons, aucune ne demande le câble :
 - **Depuis le panel** : bouton « Recalibrer le capteur actif ».
 - **Depuis le PC** : `python outils/commande.py calib`
 
-Le clic sur `BtnA` ne recalibre plus : le bouton est sous le pouce, un joueur qui
+Un clic sur `BtnA` ne recalibre pas : le bouton est sous le pouce, un joueur qui
 reprenait sa prise lançait 6 s de calibration sans le vouloir, et le club ne
 parlait plus au jeu pendant ce temps.
 
 À faire dès que la fixation du stick change sur le manche, ou si la visée dérive.
 
-## Régler les seuils à distance
+## Commander le club à distance
 
 ```
 python outils/commande.py calib        recalibre, compte a rebours de 5 s
-python outils/commande.py gachette on  maintenir BtnA pour armer ; off = le club tranche seul
-python outils/commande.py tir 150      pic minimal d'une vraie frappe, en deg/s
-python outils/commande.py calme 60     vitesse sous laquelle le club est au calme
 python outils/commande.py ecran 80     retroeclairage 0-255, a regler sur le stand
-python outils/commande.py zone 10      zone morte de la visee, en deg/s
-python outils/commande.py duree 2.5    secondes arme avant de rendre la visee (mode auto)
-python outils/commande.py fraction 0.8 part du pic qui declenche le tir
-python outils/commande.py axe perp     composante de frappe : perp ou vert
 ```
 
 Le club écoute le port 4211. Les valeurs reviennent à celles du fichier au
 prochain redémarrage : une fois un réglage validé, le reporter dans `club.py`.
+Les autres ordres (`gachette`, `tir`, `calme`, `zone`, `duree`, `fraction`,
+`axe`) règlent l'ancien mode : voir « Héritage ».
 
 Piège : le PC a plusieurs cartes réseau (adaptateurs VMware). Une diffusion
 envoyée sans préciser l'interface part sur la mauvaise et le club ne reçoit rien.
@@ -199,25 +187,21 @@ Les champs 9 à 14 sont le gyroscope non corrigé en °/s et l'accéléromètre 
 `session` change à chaque démarrage. Godot ignore les doublons, les paquets anciens
 et les anciennes sessions. Il calcule lui-même le biais et le geste signé.
 
-Les anciens paquets à huit champs permettent encore les diagnostics historiques,
-mais ne déclenchent plus de frappe dans le jeu courant.
-
 ## Travailler sans le capteur
 
-Un seul stick pour trois personnes : le simulateur remplace le club.
+`outils/test_club.py` fait tourner `club.py` sur le PC avec un faux M5 et lui
+joue des gestes connus, sans matériel :
 
 ```
-python outils/faux_club.py
+python outils/test_club.py
 ```
 
-Ce simulateur historique teste le protocole ancien. Pour le tir automatique :
+Pour le tir automatique du jeu (gestes synthétiques, pas des mesures réelles) :
 
 ```
 godot --headless --path . --script res://outils/test_tir_auto.gd
 godot --headless --path . --script res://outils/test_tir_auto_jeu.gd
 ```
-
-Ces deux tests utilisent des gestes synthétiques, pas des mesures réelles.
 
 Pour vérifier la réception sans lancer le jeu :
 
@@ -231,14 +215,29 @@ Dans `club.py` :
 
 | Constante | Rôle |
 |---|---|
-| `GACHETTE` | `True` : c'est `BtnA` qui arme. `False` : le club tranche seul |
+| `PC` | adresse par défaut, tant que personne ne s'est annoncé |
 | `LUMINOSITE` | rétroéclairage appliqué après la calibration, 0-255 |
-| `SEUIL_TIR` | pic minimal d'une vraie frappe, en °/s |
-| `SEUIL_CALME` | au-delà, le club n'est plus en train de viser |
-| `ZONE_MORTE` | en dessous, la rotation est du bruit et la visée ne bouge pas |
-| `FRACTION_PIC` | part du pic sous laquelle l'impact est considéré passé |
-| `AXE_PERP` | la frappe se lit sur la bascule du manche, pas sur la visée |
 
 Dans `jeu/tir_auto.gd`, les références `petit`, `grand`, `axe`, `seuil` et
 `angle_min` sont apprises pendant la calibration. Les seuils de qualité et de
 durée sont des garde-fous à valider club en main, pas des performances mesurées.
+
+## Héritage : mode gâchette et déclenchement par le club
+
+Avant le tir automatique, le club décidait seul du coup. Ce code est resté dans
+`club.py` ; le jeu actuel n'en tient aucun compte (le signal `frappe` de
+`jeu/capteur.gd` n'est connecté à rien dans le jeu). Ne pas s'y fier pour tirer.
+
+- **Mode gâchette** : `GACHETTE = True` fait de `BtnA` (tenu) l'armement du coup ;
+  `False`, le club tranche seul sur la vitesse. Ordre `commande.py gachette on|off`.
+- **Seuils** réglables par `commande.py` : `SEUIL_TIR` (`tir`), `SEUIL_CALME`
+  (`calme`), `ZONE_MORTE` (`zone`), `FRACTION_PIC` (`fraction`), `DUREE_MAX`
+  (`duree`, en secondes), `AXE_PERP` (`axe perp|vert`).
+- **Champs du paquet** `pic`, `tir`, `vise`, `incl`, `etat`, `perp` : toujours
+  envoyés, utiles en télémétrie. Le jeu lit surtout `bat`, le gyroscope,
+  l'accéléromètre, `ms`, `sequence` et `session`.
+- **Paquets à moins de 17 champs** : `jeu/capteur.gd` les lit encore (les 3
+  premiers champs au minimum) mais ne déclenche plus de tir avec.
+- **`outils/faux_club.py`** : simulateur de l'ancien protocole (7 champs, un
+  paquet par ligne). Il ne produit plus de frappe dans le jeu courant. Pour
+  tester sans capteur, préférer `outils/test_club.py` et les tests `test_*.gd`.
